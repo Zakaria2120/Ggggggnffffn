@@ -1,0 +1,6 @@
+{
+  "appId": "com.geniusai.game",
+  "appName": "GENIUS AI",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}

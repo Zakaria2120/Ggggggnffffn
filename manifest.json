@@ -1,0 +1,19 @@
+{
+  "name": "GENIUS AI",
+  "short_name": "GENIUS AI",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0916",
+  "theme_color": "#0b0916",
+  "description": "لعبة تخمين الشخصيات",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

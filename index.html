@@ -30,7 +30,7 @@ en:{intro:"Think of a character, choose a category, and let live search try to g
 const categories=["all","anime","football","sport","actor","music","game","history"];
 const terms={anime:"anime character",football:"association football player",sport:"athlete",actor:"film actor",music:"singer",game:"video game character",history:"historical figure"};
 const propertyNames={P106:["occupation","المهنة","profession"],P27:["nationality","الجنسية","nationalité"],P21:["gender","الجنس","genre"],P31:["type","النوع","type"],P19:["birthplace","مكان الازدياد","lieu de naissance"],P136:["genre","النوع الفني","genre"],P463:["member","عضو في","membre de"],P1344:["competition","شارك في","a participé à"],P800:["knownfor","معروف بـ","connu pour"]};
-let lang="ar",selected="all",people=[],questions=[],asked=[],history=[],current=null,answerLog=[],excludedIds=new Set(),scores={};
+let lang="ar",selected="all",people=[],questions=[],asked=[],history=[],current=null,answerLog=[],excludedIds=new Set(),scores={},lateSearchDone=false,lateSearchBusy=false;
 const t=()=>I18N[lang];
 function show(id){["home","game","result"].forEach(x=>$(x).classList.toggle("hide",x!==id))}
 function label(e){return e?.labels?.[lang]?.value||e?.labels?.en?.value||e?.labels?.ar?.value||""}
@@ -75,11 +75,39 @@ function questionText(f){const v=f.value;
  if(f.prop==="P106")return "Does this person work as a "+v+"?";if(f.prop==="P27")return "Is the nationality of this person "+v+"?";if(f.prop==="P19")return "Was this person born in "+v+"?";if(f.prop==="P54")return "Did this person play for "+v+"?";if(f.prop==="P413")return "Is the position of this person "+v+"?";if(f.prop==="P1344")return "Did this person take part in "+v+"?";return "Is this true: "+v+"?";
 }
 function speak(text){try{if(!("speechSynthesis"in window)||!text)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang==="ar"?"ar-MA":lang==="fr"?"fr-FR":"en-US";u.rate=.94;speechSynthesis.speak(u)}catch(e){}}
+async function enrichNearGuess(){
+ const extra=new Set(["P136","P463","P69","P166","P800"]);
+ const ids=people.map(p=>p.id).filter(Boolean);
+ if(!ids.length)return;
+ const data=await api("https://www.wikidata.org/w/api.php?action=wbgetentities&ids="+ids.join("%7C")+"&props=claims&format=json&origin=*");
+ const entities=data.entities||{},found=[];
+ for(const person of people){
+  const claims=entities[person.id]?.claims||{};
+  for(const prop of extra){
+   for(const id of claimIds(claims,prop))found.push({person,prop,id,key:prop+":"+id});
+  }
+ }
+ const labelIds=unique(found.map(x=>x.id)).slice(0,200),labels={};
+ for(let i=0;i<labelIds.length;i+=50){
+  const part=labelIds.slice(i,i+50);
+  const result=await api("https://www.wikidata.org/w/api.php?action=wbgetentities&ids="+part.join("%7C")+"&props=labels&languages=ar|en|fr&format=json&origin=*");
+  for(const [id,e] of Object.entries(result.entities||{}))labels[id]=label(e);
+ }
+ for(const item of found){
+  const value=labels[item.id];if(!value)continue;
+  const feature={key:item.key,askKey:item.prop+":"+value.trim().toLowerCase(),prop:item.prop,value};
+  if(!item.person.features.some(x=>x.key===feature.key))item.person.features.push(feature);
+ }
+}
 function renderQuestion(){
  if(!people.length){finish();return}
+ if(people.length<=5&&!lateSearchDone&&!lateSearchBusy){
+  lateSearchBusy=true;$("status").textContent=lang==="ar"?"بقاو غير شوية ديال الاحتمالات؛ كنقلب على معلومات إضافية...":"Searching for extra facts about the remaining candidates...";
+  enrichNearGuess().catch(()=>{}).finally(()=>{lateSearchDone=true;lateSearchBusy=false;renderQuestion()});return;
+ }
  current=makeQuestion();
- if(!current||asked.length>=18||people.length===1){finish();return}
- $("step").textContent=t().question+" "+(asked.length+1);$("count").textContent=people.length+" "+t().people;$("question").textContent=questionText(current.feature);$("qLabel").textContent=t().q;$("bar").style.width=Math.min(100,asked.length/18*100)+"%";$("status").textContent=people.length+" "+t().people+" · "+t().searching;if(speech)speak(questionText(current.feature));
+ if(!current||asked.length>=40||people.length===1){finish();return}
+ $("step").textContent=t().question+" "+(asked.length+1);$("count").textContent=people.length+" "+t().people;$("question").textContent=questionText(current.feature);$("qLabel").textContent=t().q;$("bar").style.width=Math.min(100,asked.length/40*100)+"%";$("status").textContent=people.length+" "+t().people+" · "+t().searching;if(speech)speak(questionText(current.feature));
 }
 function finish(){
  const ranked=people.filter(p=>!excludedIds.has(p.id)).slice().sort((a,b)=>(scores[b.id]||0)-(scores[a.id]||0)||b.features.length-a.features.length);
@@ -100,7 +128,7 @@ function answer(value){
  current=null;renderQuestion();
 }
 async function start(){
- show("game");$("status").innerHTML='<span class="spinner"></span>'+t().loading;$("start").disabled=true;people=[];asked=[];history=[];current=null;excludedIds=new Set();scores={};
+ show("game");$("status").innerHTML='<span class="spinner"></span>'+t().loading;$("start").disabled=true;people=[];asked=[];history=[];current=null;excludedIds=new Set();scores={};lateSearchDone=false;lateSearchBusy=false;
  try{people=await liveSearch();if(!people.length){show("home");$("homeNote").textContent=t().noResults;return}people.forEach(p=>scores[p.id]=0);renderQuestion()}catch(e){show("home");$("homeNote").textContent=t().err}
  finally{$("start").disabled=false}
 }

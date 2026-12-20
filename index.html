@@ -30,7 +30,7 @@ en:{intro:"Think of a character, choose a category, and let live search try to g
 const categories=["all","anime","football","sport","actor","music","game","history"];
 const terms={anime:"anime character",football:"association football player",sport:"athlete",actor:"film actor",music:"singer",game:"video game character",history:"historical figure"};
 const propertyNames={P106:["occupation","المهنة","profession"],P27:["nationality","الجنسية","nationalité"],P21:["gender","الجنس","genre"],P31:["type","النوع","type"],P19:["birthplace","مكان الازدياد","lieu de naissance"],P136:["genre","النوع الفني","genre"],P463:["member","عضو في","membre de"],P1344:["competition","شارك في","a participé à"],P800:["knownfor","معروف بـ","connu pour"]};
-let lang="ar",selected="all",people=[],questions=[],asked=[],history=[],current=null,answerLog=[],excludedIds=new Set();
+let lang="ar",selected="all",people=[],questions=[],asked=[],history=[],current=null,answerLog=[],excludedIds=new Set(),scores={};
 const t=()=>I18N[lang];
 function show(id){["home","game","result"].forEach(x=>$(x).classList.toggle("hide",x!==id))}
 function label(e){return e?.labels?.[lang]?.value||e?.labels?.en?.value||e?.labels?.ar?.value||""}
@@ -55,8 +55,18 @@ async function liveSearch(){
  const seenNames=new Set();return rows.filter(p=>{const name=p.name.trim().toLowerCase().replaceAll("ـ","").replaceAll(" ","");if(!name||seenNames.has(name)||!p.features.length)return false;seenNames.add(name);return true;});
 }
 function makeQuestion(){
- const available=new Map();people.forEach(p=>p.features.forEach(f=>{if(!available.has(f.askKey))available.set(f.askKey,{feature:f,yes:0});available.get(f.askKey).yes++;}));
- const total=people.length,opts=[];for(const [key,item] of available){if(asked.includes(key))continue;const value=item.feature.value.trim();if(value.length<2||value.length>55||/^(human|person|male|female|entity|unknown)$/i.test(value))continue;const ratio=item.yes/total;if(ratio<.15||ratio>.85)continue;const entropy=-(ratio*Math.log2(ratio)+(1-ratio)*Math.log2(1-ratio));const weight=item.feature.prop==="P106"||item.feature.prop==="P27"?1.35:1;opts.push({key,feature:item.feature,score:entropy*weight});}
+ const available=new Map();
+ people.forEach(p=>p.features.forEach(f=>{if(!available.has(f.askKey))available.set(f.askKey,{feature:f,yes:0});available.get(f.askKey).yes++;}));
+ const total=people.length,opts=[];
+ for(const [key,item] of available){
+  if(asked.includes(key))continue;
+  const value=item.feature.value.trim();
+  if(value.length<2||value.length>55||/^(human|person|male|female|entity|unknown)$/i.test(value))continue;
+  const ratio=item.yes/total;if(ratio<.08||ratio>.92)continue;
+  const entropy=-(ratio*Math.log2(ratio)+(1-ratio)*Math.log2(1-ratio));
+  const weight=item.feature.prop==="P106"||item.feature.prop==="P27"?1.25:1;
+  opts.push({key,feature:item.feature,score:entropy*weight});
+ }
  opts.sort((a,b)=>b.score-a.score);return opts[0]||null;
 }
 function questionText(f){const v=f.value;
@@ -72,24 +82,30 @@ function renderQuestion(){
  $("step").textContent=t().question+" "+(asked.length+1);$("count").textContent=people.length+" "+t().people;$("question").textContent=questionText(current.feature);$("qLabel").textContent=t().q;$("bar").style.width=Math.min(100,asked.length/18*100)+"%";$("status").textContent=people.length+" "+t().people+" · "+t().searching;if(speech)speak(questionText(current.feature));
 }
 function finish(){
- if(!people.length){show("home");$("status").textContent=t().noResults;return}
- people=people.filter(p=>!excludedIds.has(p.id));if(!people.length){show("home");$("homeNote").textContent=t().noResults;return}people.sort((a,b)=>b.features.length-a.features.length);const p=people[0];$("guess").textContent=p.name;$("description").textContent=p.description||t().final;const photo=$("guessImage");if(p.image){photo.src=p.image;photo.alt=p.name;photo.classList.remove("hide");photo.onerror=()=>photo.classList.add("hide")}else{photo.removeAttribute("src");photo.alt="";photo.classList.add("hide")}$("source").innerHTML='<a class="link" href="'+p.url+'" target="_blank" rel="noopener">'+t().source+'</a>';show("result");
+ const ranked=people.filter(p=>!excludedIds.has(p.id)).slice().sort((a,b)=>(scores[b.id]||0)-(scores[a.id]||0)||b.features.length-a.features.length);
+ if(!ranked.length){show("home");$("homeNote").textContent=t().noResults;return}
+ const p=ranked[0];$("guess").textContent=p.name;$("description").textContent=p.description||t().final;
+ const photo=$("guessImage");
+ if(p.image){photo.src=p.image;photo.alt=p.name;photo.classList.remove("hide");photo.onerror=()=>photo.classList.add("hide")}
+ else{photo.removeAttribute("src");photo.alt="";photo.classList.add("hide")}
+ $("source").innerHTML='<a class="link" href="'+p.url+'" target="_blank" rel="noopener">'+t().source+'</a>';show("result");
 }
 function answer(value){
- if(!current)return;history.push({people:people.slice(),asked:asked.slice(),current:current});
- const key=current.key;asked.push(key);asked.push(current.feature.askKey);
- if(value!=="unknown"){const yes=value==="yes";people=people.filter(p=>p.features.some(f=>f.key===key)===yes)}
- current=null;
- if(!people.length){people=history[history.length-1].people;finish();return}
- renderQuestion();
+ if(!current)return;
+ history.push({people:people.slice(),asked:asked.slice(),current:current,scores:{...scores}});
+ const key=current.key;asked.push(key);
+ if(value!=="unknown"){
+  people.forEach(p=>{if(p.features.some(f=>f.key===key))scores[p.id]=(scores[p.id]||0)+(value==="yes"?3:-3);});
+ }
+ current=null;renderQuestion();
 }
 async function start(){
- show("game");$("status").innerHTML='<span class="spinner"></span>'+t().loading;$("start").disabled=true;people=[];asked=[];history=[];current=null;excludedIds=new Set();
- try{people=await liveSearch();if(!people.length){show("home");$("homeNote").textContent=t().noResults;return}renderQuestion()}catch(e){show("home");$("homeNote").textContent=t().err}
+ show("game");$("status").innerHTML='<span class="spinner"></span>'+t().loading;$("start").disabled=true;people=[];asked=[];history=[];current=null;excludedIds=new Set();scores={};
+ try{people=await liveSearch();if(!people.length){show("home");$("homeNote").textContent=t().noResults;return}people.forEach(p=>scores[p.id]=0);renderQuestion()}catch(e){show("home");$("homeNote").textContent=t().err}
  finally{$("start").disabled=false}
 }
 $("answers").addEventListener("click",e=>{const b=e.target.closest("[data-answer]");if(b)answer(b.dataset.answer)});
-$("start").onclick=start;$("lang").onchange=e=>{lang=e.target.value;setLanguage()};$("back").onclick=()=>{const h=history.pop();if(!h)return;people=h.people;asked=h.asked;current=null;renderQuestion()};$("end").onclick=()=>finish();$("correct").onclick=()=>{alert(t().correct);show("home")};$("wrong").onclick=()=>{const id=$("source").querySelector("a")?.href?.split("/").pop();if(id)excludedIds.add(id);finish()};$("newGame").onclick=()=>{show("home")};
+$("start").onclick=start;$("lang").onchange=e=>{lang=e.target.value;setLanguage()};$("back").onclick=()=>{const h=history.pop();if(!h)return;people=h.people;asked=h.asked;scores=h.scores||{};current=null;renderQuestion()};$("end").onclick=()=>finish();$("correct").onclick=()=>{alert(t().correct);show("home")};$("wrong").onclick=()=>{const id=$("source").querySelector("a")?.href?.split("/").pop();if(id)excludedIds.add(id);finish()};$("newGame").onclick=()=>{show("home")};
 let speech=true;
 $("sound").onclick=()=>{speech=!speech;$("sound").textContent=speech?"🔊":"🔇";if(!speech&&"speechSynthesis"in window)speechSynthesis.cancel();else if(speech)speak($("question").textContent)};
 setLanguage();

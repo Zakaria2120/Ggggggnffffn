@@ -114,7 +114,50 @@ const Q=[
 ["arabic","هل الشخصية من العالم العربي؟","Are they from the Arab world?","Vient-il du monde arabe ?"],
 ["egyptian","هل هو أو هي من مصر؟","Are they from Egypt?","Vient-il d'Égypte ?"],
 ["korean","هل هو أو هي من كوريا؟","Are they from Korea?","Vient-il de Corée ?"],
-["voice_actor","هل يعمل في الأداء الصوتي؟","Do they work as a voice actor?","Travaille-t-il dans le doublage ?"]
+["voice_actor","هل يعمل في الأداء الصوتي؟","Do they work as a voice actor?","Travaille-t-il dans le doublage ?"],
+["actor","هل الشخصية ممثل أو ممثلة؟","Are they an actor or actress?","Est-ce un acteur ou une actrice ?"],
+["football_coach","هل هو مدرب كرة قدم؟","Are they a football coach?","Est-ce un entraîneur de football ?"],
+["writer","هل هو كاتب أو مؤلف؟","Are they a writer or author?","Est-ce un écrivain ou auteur ?"],
+["politician","هل اشتغل/ت في السياسة أو الحكم؟","Are they a politician or head of government?","Est-ce une personnalité politique ?"],
+["model","هل يعمل/تعمل في عرض الأزياء؟","Are they a fashion model?","Est-ce un mannequin ?"],
+["africa","هل الشخصية من قارة إفريقيا؟","Are they from Africa?","Vient-il d’Afrique ?"],
+["asia","هل الشخصية من قارة آسيا؟","Are they from Asia?","Vient-il d’Asie ?"],
+["europe","هل الشخصية من قارة أوروبا؟","Are they from Europe?","Vient-il d’Europe ?"],
+["north_america","هل الشخصية من أمريكا الشمالية؟","Are they from North America?","Vient-il d’Amérique du Nord ?"],
+["south_america","هل الشخصية من أمريكا الجنوبية؟","Are they from South America?","Vient-il d’Amérique du Sud ?"],
+["oceania","هل الشخصية من أوقيانوسيا؟","Are they from Oceania?","Vient-il d’Océanie ?"],
+["russian","هل الشخصية روسية؟","Are they Russian?","Est-il russe ?"],
+["chinese","هل الشخصية صينية؟","Are they Chinese?","Est-il chinois ?"],
+["canadian","هل الشخصية كندية؟","Are they Canadian?","Est-il canadien ?"],
+["japanese","هل الشخصية يابانية؟","Are they Japanese?","Est-il japonais ?"],
+["brazilian","هل الشخصية برازيلية؟","Are they Brazilian?","Est-il brésilien ?"],
+["argentinian","هل الشخصية أرجنتينية؟","Are they Argentinian?","Est-il argentin ?"],
+["mexican","هل الشخصية مكسيكية؟","Are they Mexican?","Est-il mexicain ?"],
+["spanish","هل الشخصية إسبانية؟","Are they Spanish?","Est-il espagnol ?"],
+["portuguese","هل الشخصية برتغالية؟","Are they Portuguese?","Est-il portugais ?"],
+["german","هل الشخصية ألمانية؟","Are they German?","Est-il allemand ?"],
+["italian","هل الشخصية إيطالية؟","Are they Italian?","Est-il italien ?"],
+["french","هل الشخصية فرنسية؟","Are they French?","Est-il français ?"],
+["nigerian","هل الشخصية نيجيرية؟","Are they Nigerian?","Est-il nigérian ?"],
+["south_african","هل الشخصية من جنوب إفريقيا؟","Are they South African?","Est-il sud-africain ?"],
+["turkish","هل الشخصية تركية؟","Are they Turkish?","Est-il turc ?"],
+["saudi","هل الشخصية سعودية؟","Are they Saudi?","Est-il saoudien ?"],
+["iranian","هل الشخصية إيرانية؟","Are they Iranian?","Est-il iranien ?"],
+["pakistani","هل الشخصية باكستانية؟","Are they Pakistani?","Est-il pakistanais ?"],
+["ukrainian","هل الشخصية أوكرانية؟","Are they Ukrainian?","Est-il ukrainien ?"],
+["polish","هل الشخصية بولندية؟","Are they Polish?","Est-il polonais ?"],
+["dutch","هل الشخصية هولندية؟","Are they Dutch?","Est-il néerlandais ?"],
+["swedish","هل الشخصية سويدية؟","Are they Swedish?","Est-il suédois ?"],
+["norwegian","هل الشخصية نرويجية؟","Are they Norwegian?","Est-il norvégien ?"],
+["greek","هل الشخصية يونانية؟","Are they Greek?","Est-il grec ?"],
+["egyptian","هل الشخصية مصرية؟","Are they Egyptian?","Est-il égyptien ?"],
+["algerian","هل الشخصية جزائرية؟","Are they Algerian?","Est-il algérien ?"],
+["tunisian","هل الشخصية تونسية؟","Are they Tunisian?","Est-il tunisien ?"],
+["korean","هل الشخصية كورية؟","Are they Korean?","Est-il coréen ?"],
+["indian","هل الشخصية هندية؟","Are they Indian?","Est-il indien ?"],
+["australian","هل الشخصية أسترالية؟","Are they Australian?","Est-il australien ?"],
+["american","هل الشخصية أمريكية؟","Are they American?","Est-il américain ?"],
+["british","هل الشخصية بريطانية؟","Are they British?","Est-il britannique ?"]
 ];
 const C=[
 ["Naruto Uzumaki","ناروتو أوزوماكي","Naruto Uzumaki","anime",["anime","male","hero","ninja","captain"]],
@@ -299,14 +342,48 @@ function updateHome(){let s=JSON.parse(localStorage.getItem("geniusStats")||'{"p
 let DB=[...C];try{DB.push(...JSON.parse(localStorage.getItem("geniusCustom")||"[]").map((c,i)=>({...c,id:"u"+i,tags:new Set(c.tags)})))}catch{};try{DB.push(...JSON.parse(localStorage.getItem("geniusOnline")||"[]").map(c=>({...c,tags:new Set(c.tags),knownTags:new Set(c.knownTags||[])})))}catch{}
 function answerLikelihood(has,v){if(v===null)return 1;if(v===1)return has?.94:.06;if(v===.5)return has?.72:.28;if(v===-1)return has?.06:.94;if(v===-.5)return has?.28:.72;return 1}
 function probabilityRows(){if(!candidates.length)return[];const rows=candidates.map(c=>{let log=0;for(const [k,v] of Object.entries(answers)){const known=!c.knownTags||c.knownTags.has(k);const p=known?answerLikelihood(c.tags.has(k),v):1;log+=Math.log(Math.max(p,1e-9))}return{c,log}});const max=Math.max(...rows.map(x=>x.log));const weights=rows.map(x=>Math.exp(x.log-max));const total=weights.reduce((a,b)=>a+b,0)||1;return rows.map((x,i)=>({c:x.c,p:weights[i]/total})).sort((a,b)=>b.p-a.p)}
-function chooseQ(){const rows=probabilityRows();if(rows.length<2)return null;const count=Object.keys(answers).length;const split=q=>{let yes=0;for(const r of rows){const known=!r.c.knownTags||r.c.knownTags.has(q[0]);yes+=r.p*(known?(r.c.tags.has(q[0])?1:0):.5)}const no=1-yes;if(yes<.025||no<.025)return null;return -(yes*Math.log2(yes)+no*Math.log2(no))};if(count===0){const real=Q.find(q=>q[0]==="real");if(real&&split(real)!==null)return real}let preferred=[];if(answers.real===1||answers.real===.5)preferred=["adult_industry","actor","football","singer","historical","scientist","moroccan","arabic","indian","american","british","referee","football_coach"];else if(answers.real===-1||answers.real===-.5)preferred=["anime","movie","game","marvel","pirate","ninja","wizard","robot","detective"];const pool=preferred.length?Q.filter(q=>preferred.includes(q[0])&&!(q[0] in answers)&&split(q)!==null):[];const choices=pool.length?pool:Q.filter(q=>!(q[0] in answers)&&split(q)!==null);let best=null,bestVal=-1;for(const q of choices){const value=split(q);if(value!==null&&value>bestVal){bestVal=value;best=q}}return best}
+function chooseQ(){
+ const rows=probabilityRows();if(rows.length<2)return null;
+ const mass=key=>rows.reduce((sum,r)=>sum+(r.c.tags.has(key)?r.p:0),0);
+ const realMass=mass("real"),fictionMass=1-realMass,footballMass=mass("football"),actorMass=Math.max(mass("actor"),mass("actress")),animeMass=mass("anime"),gameMass=mass("game"),movieMass=mass("movie");
+ const specialist={
+  football:["football","worldcup","goalkeeper","football_coach","referee"],
+  actor:["actor","actress","adult_industry","voice_actor","director","comedian"],
+  fiction:["anime","pirate","ninja","wizard","wizard_school","marvel","robot","hero","yellow","captain","fast"],
+  real:["moroccan","arabic","egyptian","indian","american","british","korean","russian","chinese","canadian","japanese","brazilian","argentinian","mexican","spanish","portuguese","german","italian","french","nigerian","south_african","turkish","saudi","iranian","pakistani","ukrainian","polish","dutch","swedish","norwegian","greek","algerian","tunisian","australian","africa","asia","europe","north_america","south_america","oceania","historical","scientist","singer","musician","writer","politician","model","explorer","ruler","artist"]
+ };
+ const allowed=key=>{
+  if(specialist.football.includes(key))return footballMass>=.28;
+  if(specialist.actor.includes(key))return actorMass>=.22;
+  if(specialist.fiction.includes(key))return fictionMass>=.28;
+  if(specialist.real.includes(key))return realMass>=.28;
+  if(key==="basketball")return mass("basketball")>=.22;
+  if(key==="game")return gameMass>=.2;
+  if(key==="movie")return movieMass>=.2;
+  return true;
+ };
+ const split=q=>{
+  const key=q[0];let knownMass=0,yes=0;
+  for(const r of rows){const known=!r.c.knownTags||r.c.knownTags.has(key);if(!known)continue;knownMass+=r.p;if(r.c.tags.has(key))yes+=r.p}
+  if(knownMass<.22)return null;
+  const p=yes/knownMass;if(p<.025||p>.975)return null;
+  const entropy=-(p*Math.log2(p)+(1-p)*Math.log2(1-p));
+  return entropy*knownMass;
+ };
+ if(!Object.keys(answers).length){const real=Q.find(q=>q[0]==="real");if(real)return real}
+ const choices=Q.filter(q=>!(q[0] in answers)&&allowed(q[0])&&split(q)!==null);
+ if(!choices.length)return null;
+ let best=null,bestScore=-1;
+ for(const q of choices){const score=split(q)+Math.random()*.045;if(score>bestScore){bestScore=score;best=q}}
+ return best
+}
 function start(){candidates=DB.filter(c=>filter==="all"||c.cat===filter);answers={};stack=[];show("game");renderQ()}
 function renderQ(){const rows=probabilityRows();prefetchPortraits(rows);const count=Object.keys(answers).length;if(!rows.length||count>=Q.length||(count>=6&&rows[0].p>=.82)){finish();return}currentQ=chooseQ();if(!currentQ){finish();return}candidates=rows.map(r=>r.c);$("qnum").textContent=getT().q+" "+(count+1)+" / "+Q.length;$("remaining").textContent=rows.length+" "+getT().left;$("bar").style.width=(count/Q.length*100)+"%";$("question").textContent=qtext(currentQ);speakText(qtext(currentQ));$("answers").innerHTML="";[["yes",1],["probably",.5],["no",-1],["unlikely",-.5],["unknown",null]].forEach(([key,val])=>{let b=document.createElement("button");b.className="btn "+(val===null?"soft":"");b.textContent=getT()[key];b.onclick=()=>answer(currentQ[0],val);$("answers").appendChild(b)})}
 function answer(k,v){stack.push({answers:{...answers},candidates:[...candidates]});answers[k]=v;discoverOnlineCharacters(k,v);renderQ()}
-const onlineSearchTerms={anime:"anime character",game:"video game character",movie:"film actor",actor:"actor",football:"association football player",singer:"singer",historical:"historical figure",scientist:"scientist",moroccan:"Moroccan public figure",arabic:"Arab actor",basketball:"basketball player",musician:"musician",detective:"fictional detective"};
+const onlineSearchTerms={anime:"anime character",game:"video game character",movie:"film actor",actor:"actor actress",actress:"actress",football:"association football player",singer:"singer",historical:"historical figure",scientist:"scientist",moroccan:"Moroccan public figure",arabic:"Arab public figure",basketball:"basketball player",musician:"musician",detective:"fictional detective",russian:"Russian public figure",chinese:"Chinese public figure",canadian:"Canadian public figure",japanese:"Japanese public figure",brazilian:"Brazilian public figure",argentinian:"Argentinian public figure",mexican:"Mexican public figure",spanish:"Spanish public figure",portuguese:"Portuguese public figure",german:"German public figure",italian:"Italian public figure",french:"French public figure",nigerian:"Nigerian public figure",south_african:"South African public figure",turkish:"Turkish public figure",saudi:"Saudi public figure",iranian:"Iranian public figure",pakistani:"Pakistani public figure",ukrainian:"Ukrainian public figure",polish:"Polish public figure",dutch:"Dutch public figure",swedish:"Swedish public figure",norwegian:"Norwegian public figure",greek:"Greek public figure",egyptian:"Egyptian public figure",algerian:"Algerian public figure",tunisian:"Tunisian public figure",korean:"Korean public figure",indian:"Indian public figure",australian:"Australian public figure",american:"American public figure",british:"British public figure",africa:"African public figure",asia:"Asian public figure",europe:"European public figure",north_america:"North American public figure",south_america:"South American public figure",oceania:"Oceanian public figure",writer:"writer author",politician:"politician",model:"fashion model"};
 const onlineSearched=new Set(),onlineQueue=[];let onlineBusy=false;
-const occupationTags={"Q33999":["actor"],"Q937857":["football"],"Q177220":["singer"],"Q901":["scientist"],"Q49757":["writer"],"Q82955":["politician"],"Q245068":["comedian"],"Q2526255":["director"],"Q4610556":["model"]};
-const countryTags={"Q1028":["moroccan","arabic"],"Q79":["arabic"],"Q884":["korean"],"Q668":["indian"],"Q30":["american"],"Q145":["british"],"Q16":["canadian"],"Q142":["french"]};
+const occupationTags={"Q33999":["actor"],"Q937857":["football"],"Q177220":["singer"],"Q901":["scientist"],"Q49757":["writer"],"Q82955":["politician"],"Q245068":["comedian"],"Q2526255":["director"],"Q4610556":["model"],"Q49757":["writer"],"Q1930187":["football_coach"],"Q11338576":["voice_actor"],"Q15980158":["referee"],"Q1162163":["goalkeeper"]};
+const countryTags={"Q1028":["moroccan","arabic","africa"],"Q79":["egyptian","arabic","africa"],"Q262":["algerian","arabic","africa"],"Q948":["tunisian","arabic","africa"],"Q1033":["nigerian","africa"],"Q258":["south_african","africa"],"Q159":["russian","europe","asia"],"Q148":["chinese","asia"],"Q16":["canadian","north_america"],"Q17":["japanese","asia"],"Q155":["brazilian","south_america"],"Q414":["argentinian","south_america"],"Q96":["mexican","north_america"],"Q29":["spanish","europe"],"Q45":["portuguese","europe"],"Q183":["german","europe"],"Q38":["italian","europe"],"Q142":["french","europe"],"Q145":["british","europe"],"Q30":["american","north_america"],"Q884":["korean","asia"],"Q668":["indian","asia"],"Q408":["australian","oceania"],"Q43":["turkish","europe","asia"],"Q851":["saudi","arabic","asia"],"Q794":["iranian","asia"],"Q843":["pakistani","asia"],"Q212":["ukrainian","europe"],"Q36":["polish","europe"],"Q55":["dutch","europe"],"Q34":["swedish","europe"],"Q20":["norwegian","europe"],"Q41":["greek","europe"]};
 function wikidataImage(claims){const v=claims?.P18?.[0]?.mainsnak?.datavalue?.value;return typeof v==="string"?"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(v.replace(/ /g,"_"))+"?width=420":""}
 async function discoverOnlineCharacters(trigger,value){
  if(value!==1&&value!==.5)return;
@@ -336,16 +413,10 @@ async function discoverOnlineCharacters(trigger,value){
    const fictional=instance.includes("Q95074")||/fictional character|anime character|video game character/i.test(desc);
    if(human||fictional){known.add("real");if(human)tags.add("real")}
    const occ=(claims.P106||[]).map(x=>x.mainsnak?.datavalue?.value?.id).filter(Boolean);
-   if(occ.length){for(const tag of ["actor","actress","football","singer","scientist","writer","politician","comedian","director","model"]){known.add(tag)}for(const oid of occ){for(const tag of occupationTags[oid]||[])tags.add(tag)}if(occ.includes("Q33999")){if(gender==="Q6581072")tags.add("actress");else tags.add("actor")}}
+   if(occ.length){for(const tag of ["actor","actress","football","football_coach","referee","goalkeeper","singer","scientist","writer","politician","comedian","director","model","voice_actor"])known.add(tag);for(const oid of occ){for(const tag of occupationTags[oid]||[])tags.add(tag)}if(occ.includes("Q33999")){if(gender==="Q6581072")tags.add("actress");else tags.add("actor")}}
    const countries=(claims.P27||[]).map(x=>x.mainsnak?.datavalue?.value?.id).filter(Boolean);
-   if(countries.length){for(const key of ["moroccan","arabic","korean","indian","american","british","canadian","french"])known.add(key);for(const cid of countries){for(const tag of countryTags[cid]||[])tags.add(tag)}}
-   if(trigger==="anime"){if(!(/anime|manga|fictional character/i.test(desc)||fictional))continue;known.add("anime");tags.add("anime")}if(trigger==="game"){if(!(/video game|fictional character|game character/i.test(desc)||fictional))continue;known.add("game");tags.add("game")}if(trigger==="movie"){if(!occ.includes("Q33999")&&!/film actor|television actor|actress|actor/i.test(desc))continue;known.add("movie");tags.add("movie")}if(trigger==="football"||trigger==="basketball"||trigger==="musician"||trigger==="detective"){known.add(trigger);tags.add(trigger)}
-   if(trigger==="actor"){known.add("actor");tags.add("actor")}
-   if(trigger==="singer"){known.add("singer");tags.add("singer")}
-   if(trigger==="historical"){known.add("historical");tags.add("historical")}
-   if(trigger==="scientist"){known.add("scientist");tags.add("scientist")}
-   if(trigger==="moroccan"){known.add("moroccan");tags.add("moroccan")}
-   if(trigger==="arabic"){known.add("arabic");tags.add("arabic")}
+   if(countries.length){for(const key of ["moroccan","arabic","egyptian","algerian","tunisian","nigerian","south_african","russian","chinese","canadian","japanese","brazilian","argentinian","mexican","spanish","portuguese","german","italian","french","british","korean","indian","australian","american","turkish","saudi","iranian","pakistani","ukrainian","polish","dutch","swedish","norwegian","greek","africa","asia","europe","north_america","south_america","oceania"])known.add(key);for(const cid of countries){for(const tag of countryTags[cid]||[])tags.add(tag)}}
+   if(trigger==="anime"){if(!(/anime|manga|fictional character/i.test(desc)||fictional))continue;known.add("anime");tags.add("anime")}if(trigger==="game"){if(!(/video game|fictional character|game character/i.test(desc)||fictional))continue;known.add("game");tags.add("game")}if(trigger==="movie"){if(!occ.includes("Q33999")&&!/film actor|television actor|actress|actor/i.test(desc))continue;known.add("movie");tags.add("movie")}if(["football","basketball","musician","detective","actor","actress","singer","historical","scientist","moroccan","arabic","writer","politician","model","russian","chinese","canadian","japanese","brazilian","argentinian","mexican","spanish","portuguese","german","italian","french","nigerian","south_african","turkish","saudi","iranian","pakistani","ukrainian","polish","dutch","swedish","norwegian","greek","egyptian","algerian","tunisian","korean","indian","australian","american","british","africa","asia","europe","north_america","south_america","oceania"].includes(trigger)){known.add(trigger);if(countryTags[countries[0]]?.includes(trigger)||occ.some(oid=>(occupationTags[oid]||[]).includes(trigger)))tags.add(trigger)}
    if(!tags.size)continue;
    const normalized=en.toLowerCase().replace(/[^a-z0-9]/g,"");
    if(DB.some(x=>(x.en||"").toLowerCase().replace(/[^a-z0-9]/g,"")===normalized)||added.some(x=>x.en.toLowerCase().replace(/[^a-z0-9]/g,"")===normalized))continue;
@@ -375,5 +446,5 @@ $("lang").onchange=e=>{lang=e.target.value;applyLang()};$("start").onclick=start
 $("yes").onclick=()=>{stat("wins");stat("played");alert(getT().correct);show("home")};$("no").onclick=()=>{if(last){candidates=candidates.filter(c=>c.id!==last.id);finish()}else show("home")};
 $("saveSuggestion").onclick=async()=>{let n=$("charName").value.trim();if(!n){$("suggestMsg").textContent=getT().nameLabel;return}let item={name:n,category:$("charKind").value,language:lang};let arr=JSON.parse(localStorage.getItem("geniusCustom")||"[]");arr.push({en:n,ar:n,fr:n,cat:item.category,tags:[]});localStorage.setItem("geniusCustom",JSON.stringify(arr));let msg=getT().saved;if(API_BASE){try{let r=await fetch(API_BASE.replace(/\/$/,"")+"/api/suggestions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(item)});if(!r.ok)throw new Error("API");msg+=" ☁️"}catch(e){msg+=" (محلياً فقط؛ تعذر الاتصال بالخادم)"}}$("suggestMsg").textContent=msg;$("charName").value="";DB=[...C,...arr.map((c,i)=>({...c,id:"u"+i,tags:new Set(c.tags)}))];updateHome()};
 $("sound").setAttribute("aria-label","تشغيل أو إيقاف الصوت");$("sound").onclick=()=>{soundEnabled=!soundEnabled;$("sound").textContent=soundEnabled?"🔊":"🔇";if(!soundEnabled){stopVoice()}else{playTestTone();const test=lang==="ar"?"تم تشغيل الصوت":lang==="fr"?"Le son est activé":"Sound is on";speakText(currentQ&&!$("game").classList.contains("hide")?qtext(currentQ):test)}};
-applyLang();if("serviceWorker"in navigator){navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!window.__geniusControllerReload){window.__geniusControllerReload=true;window.location.reload()}});window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261220-8",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{}));}
+applyLang();if("serviceWorker"in navigator){navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!window.__geniusControllerReload){window.__geniusControllerReload=true;window.location.reload()}});window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261220-9",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{}));}
 </script></body></html>

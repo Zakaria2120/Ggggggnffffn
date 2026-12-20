@@ -1,4 +1,4 @@
-const CACHE_NAME = "genius-ai-v6-20261220";
+const CACHE_NAME = "genius-ai-v7-20261220";
 const APP_FILES = ["./", "./index.html", "./manifest.json"];
 self.addEventListener("install", event => {
   self.skipWaiting();

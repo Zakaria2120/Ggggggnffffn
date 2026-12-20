@@ -171,7 +171,10 @@ const C=[
 ["Mozart","موزارت","Mozart","history",["real","male","historical","artist","musician"]],
 ["Ludwig van Beethoven","لودفيغ فان بيتهوفن","Ludwig van Beethoven","history",["real","male","historical","artist","musician"]]
 ].map((x,i)=>({id:"c"+i,en:x[0],ar:x[1],fr:x[2],cat:x[3],tags:new Set(x[4])}));
-const $=id=>document.getElementById(id);let lang="ar",candidates=[],answers={},stack=[],currentQ=null,last=null,filter="all";\nlet soundEnabled=true;\nfunction stopVoice(){if("speechSynthesis" in window)window.speechSynthesis.cancel()}\nfunction speakText(text){if(!soundEnabled||!("speechSynthesis" in window)||!text)return;stopVoice();const u=new SpeechSynthesisUtterance(String(text));u.lang=lang==="ar"?"ar-MA":lang==="fr"?"fr-FR":"en-US";u.rate=0.92;u.pitch=1;u.volume=1;const voices=window.speechSynthesis.getVoices();const prefix=lang==="ar"?"ar":lang==="fr"?"fr":"en";const voice=voices.find(v=>v.lang.toLowerCase().startsWith(prefix));if(voice)u.voice=voice;window.speechSynthesis.speak(u)}
+const $=id=>document.getElementById(id);let lang="ar",candidates=[],answers={},stack=[],currentQ=null,last=null,filter="all";
+let soundEnabled=true;
+function stopVoice(){if("speechSynthesis" in window)window.speechSynthesis.cancel()}
+function speakText(text){if(!soundEnabled||!("speechSynthesis" in window)||!text)return;stopVoice();const u=new SpeechSynthesisUtterance(String(text));u.lang=lang==="ar"?"ar-MA":lang==="fr"?"fr-FR":"en-US";u.rate=0.92;u.pitch=1;u.volume=1;const voices=window.speechSynthesis.getVoices();const prefix=lang==="ar"?"ar":lang==="fr"?"fr":"en";const voice=voices.find(v=>v.lang.toLowerCase().startsWith(prefix));if(voice)u.voice=voice;window.speechSynthesis.speak(u)}
 const getT=()=>T[lang], qtext=q=>q[lang==="ar"?1:lang==="fr"?3:2], cname=c=>lang==="ar"?c.ar:lang==="fr"?c.fr:c.en;
 function show(id){["home","game","result","addpanel"].forEach(x=>$(x).classList.toggle("hide",x!==id));if(id!=="game")stopVoice()}
 function updateHome(){let s=JSON.parse(localStorage.getItem("geniusStats")||'{"played":0,"wins":0}');$("played").textContent=s.played;$("wins").textContent=s.wins;$("total").textContent=DB.length}

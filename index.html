@@ -109,7 +109,11 @@ const Q=[
 ["indian","هل هو هندي؟","Are they Indian?","Est-il indien ?"],
 ["american","هل هو أمريكي؟","Are they American?","Est-il américain ?"],
 ["british","هل هو بريطاني؟","Are they British?","Est-il britannique ?"],
-["actress","هل هي ممثلة؟","Are they an actress?","Est-ce une actrice ?"]
+["actress","هل هي ممثلة؟","Are they an actress?","Est-ce une actrice ?"],
+["arabic","هل الشخصية من العالم العربي؟","Are they from the Arab world?","Vient-il du monde arabe ?"],
+["egyptian","هل هو أو هي من مصر؟","Are they from Egypt?","Vient-il d'Égypte ?"],
+["korean","هل هو أو هي من كوريا؟","Are they from Korea?","Vient-il de Corée ?"],
+["voice_actor","هل يعمل في الأداء الصوتي؟","Do they work as a voice actor?","Travaille-t-il dans le doublage ?"]
 ];
 const C=[
 ["Naruto Uzumaki","ناروتو أوزوماكي","Naruto Uzumaki","anime",["anime","male","hero","ninja","captain"]],
@@ -243,6 +247,34 @@ const C=[
 ["Pedro Pascal","بيدرو باسكال","Pedro Pascal","movie",["real","male","actor"]],
 ["Chris Hemsworth","كريس هيمسوورث","Chris Hemsworth","movie",["real","male","actor"]],
 ["Chris Evans","كريس إيفانز","Chris Evans","movie",["real","male","actor","american"]],
+
+["Tom Hanks","توم هانكس","Tom Hanks","movie",["real","male","actor","american"]],
+["Ryan Gosling","رايان غوسلينغ","Ryan Gosling","movie",["real","male","actor","canadian"]],
+["Matt Damon","مات ديمون","Matt Damon","movie",["real","male","actor","american"]],
+["Hugh Jackman","هيو جاكمان","Hugh Jackman","movie",["real","male","actor"]],
+["Chris Pratt","كريس برات","Chris Pratt","movie",["real","male","actor","american"]],
+["Daniel Radcliffe","دانيال رادكليف","Daniel Radcliffe","movie",["real","male","actor","british"]],
+["Natalie Portman","ناتالي بورتمان","Natalie Portman","movie",["real","actor","actress"]],
+["Jennifer Aniston","جينيفر أنيستون","Jennifer Aniston","movie",["real","actor","actress","american"]],
+["Natalie Dormer","ناتالي دورمر","Natalie Dormer","movie",["real","actor","actress","british"]],
+["Florence Pugh","فلورنس بيو","Florence Pugh","movie",["real","actor","actress","british"]],
+["Saoirse Ronan","سيرشا رونان","Saoirse Ronan","movie",["real","actor","actress"]],
+["Jenna Ortega","جينا أورتيغا","Jenna Ortega","movie",["real","actor","actress"]],
+["Park Seo-joon","بارك سيو جون","Park Seo-joon","movie",["real","male","actor","korean"]],
+["Lee Min-ho","لي مين هو","Lee Min-ho","movie",["real","male","actor","korean"]],
+["Song Hye-kyo","سونغ هاي كيو","Song Hye-kyo","movie",["real","actor","actress","korean"]],
+["Gong Yoo","غونغ يو","Gong Yoo","movie",["real","male","actor","korean"]],
+["Adel Imam","عادل إمام","Adel Emam","movie",["real","male","actor","arabic","egyptian","comedian"]],
+["Ahmed Helmy","أحمد حلمي","Ahmed Helmy","movie",["real","male","actor","arabic","egyptian","comedian"]],
+["Karim Abdel Aziz","كريم عبد العزيز","Karim Abdel Aziz","movie",["real","male","actor","arabic","egyptian"]],
+["Mohamed Ramadan","محمد رمضان","Mohamed Ramadan","movie",["real","male","actor","arabic","egyptian"]],
+["Yousra","يسرا","Yousra","movie",["real","actor","actress","arabic","egyptian"]],
+["Mona Zaki","منى زكي","Mona Zaki","movie",["real","actor","actress","arabic","egyptian"]],
+["Hend Sabry","هند صبري","Hend Sabry","movie",["real","actor","actress","arabic"]],
+["Rachid El Ouali","رشيد الوالي","Rachid El Ouali","movie",["real","male","actor","arabic","moroccan"]],
+["Aziz Dadas","عزيز داداس","Aziz Dadas","movie",["real","male","actor","arabic","moroccan","comedian"]],
+["Dounia Boutazout","دنيا بوطازوت","Dounia Boutazout","movie",["real","actor","actress","arabic","moroccan","comedian"]],
+["Mouna Fettou","منى فتو","Mouna Fettou","movie",["real","actor","actress","arabic","moroccan"]],
 ["Rowan Atkinson","روان أتكينسون","Rowan Atkinson","movie",["real","male","actor","british","comedian"]],
 ["Jim Carrey","جيم كاري","Jim Carrey","movie",["real","male","actor","comedian","american"]],
 ["Mr. Bean","مستر بين","Mr. Bean","movie",["male","actor","comedian"]]
@@ -260,11 +292,11 @@ function updateHome(){let s=JSON.parse(localStorage.getItem("geniusStats")||'{"p
 let DB=[...C];try{DB.push(...JSON.parse(localStorage.getItem("geniusCustom")||"[]").map((c,i)=>({...c,id:"u"+i,tags:new Set(c.tags)})))}catch{}
 function answerLikelihood(has,v){if(v===null)return 1;if(v===1)return has?.94:.06;if(v===.5)return has?.72:.28;if(v===-1)return has?.06:.94;if(v===-.5)return has?.28:.72;return 1}
 function probabilityRows(){if(!candidates.length)return[];const rows=candidates.map(c=>{let log=0;for(const [k,v] of Object.entries(answers)){const p=answerLikelihood(c.tags.has(k),v);log+=Math.log(Math.max(p,1e-9))}return{c,log}});const max=Math.max(...rows.map(x=>x.log));const weights=rows.map(x=>Math.exp(x.log-max));const total=weights.reduce((a,b)=>a+b,0)||1;return rows.map((x,i)=>({c:x.c,p:weights[i]/total})).sort((a,b)=>b.p-a.p)}
-function chooseQ(){let rows=probabilityRows();if(rows.length<2)return null;let best=null,bestVal=-1;for(const q of Q){const k=q[0];if(k in answers)continue;let yes=0;for(const r of rows)if(r.c.tags.has(k))yes+=r.p;const no=1-yes;if(yes<.025||no<.025)continue;const entropy=-(yes*Math.log2(yes)+no*Math.log2(no));const novelty=1/(1+Object.keys(answers).length*.015);const value=entropy*novelty;if(value>bestVal){bestVal=value;best=q}}return best}
+function chooseQ(){const rows=probabilityRows();if(rows.length<2)return null;const count=Object.keys(answers).length;const split=q=>{let yes=0;for(const r of rows)if(r.c.tags.has(q[0]))yes+=r.p;const no=1-yes;if(yes<.025||no<.025)return null;return -(yes*Math.log2(yes)+no*Math.log2(no))};if(count===0){const real=Q.find(q=>q[0]==="real");if(real&&split(real)!==null)return real}let preferred=[];if(answers.real===1||answers.real===.5)preferred=["actor","football","singer","historical","scientist","moroccan","arabic","indian","american","british","referee","football_coach"];else if(answers.real===-1||answers.real===-.5)preferred=["anime","movie","game","marvel","pirate","ninja","wizard","robot","detective"];const pool=preferred.length?Q.filter(q=>preferred.includes(q[0])&&!(q[0] in answers)&&split(q)!==null):[];const choices=pool.length?pool:Q.filter(q=>!(q[0] in answers)&&split(q)!==null);let best=null,bestVal=-1;for(const q of choices){const value=split(q);if(value!==null&&value>bestVal){bestVal=value;best=q}}return best}
 function start(){candidates=DB.filter(c=>filter==="all"||c.cat===filter);answers={};stack=[];show("game");renderQ()}
 function renderQ(){const rows=probabilityRows();const count=Object.keys(answers).length;if(!rows.length||count>=Q.length||(count>=6&&rows[0].p>=.82)){finish();return}currentQ=chooseQ();if(!currentQ){finish();return}candidates=rows.map(r=>r.c);$("qnum").textContent=getT().q+" "+(count+1)+" / "+Q.length;$("remaining").textContent=rows.length+" "+getT().left;$("bar").style.width=(count/Q.length*100)+"%";$("question").textContent=qtext(currentQ);speakText(qtext(currentQ));$("answers").innerHTML="";[["yes",1],["probably",.5],["no",-1],["unlikely",-.5],["unknown",null]].forEach(([key,val])=>{let b=document.createElement("button");b.className="btn "+(val===null?"soft":"");b.textContent=getT()[key];b.onclick=()=>answer(currentQ[0],val);$("answers").appendChild(b)})}
 function answer(k,v){stack.push({answers:{...answers},candidates:[...candidates]});answers[k]=v;renderQ()}
-async function loadPortrait(person){const img=$("resultPortrait");img.classList.add("hide");img.removeAttribute("src");if(!person)return;const title=person.en||person.fr;const url="https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title.replace(/ /g,"_"));try{const response=await fetch(url,{headers:{Accept:"application/json"}});if(!response.ok)throw new Error("No portrait");const data=await response.json();const source=data.thumbnail?.source||data.originalimage?.source;if(source&&last&&last.id===person.id){img.src=source;img.alt=cname(person);img.classList.remove("hide")}}catch(e){img.classList.add("hide")}}
+async function loadPortrait(person){const img=$("resultPortrait");img.classList.add("hide");img.removeAttribute("src");if(!person)return;const queries=[["en",person.en],["fr",person.fr],["ar",person.ar]].filter((x,i,a)=>x[1]&&a.findIndex(y=>y[1]===x[1])===i);for(const [wiki,title] of queries){try{const api="https://"+wiki+".wikipedia.org/w/api.php?action=query&format=json&prop=pageimages&piprop=thumbnail&pithumbsize=420&redirects=1&titles="+encodeURIComponent(title)+"&origin=*";const response=await fetch(api,{headers:{Accept:"application/json"}});if(!response.ok)continue;const data=await response.json();const pages=data.query?.pages||{};const page=Object.values(pages)[0];const source=page?.thumbnail?.source;if(source&&last&&last.id===person.id){img.src=source;img.alt=cname(person);img.classList.remove("hide");return}}catch(e){} }const rest="https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent((person.en||person.fr||"").replace(/ /g,"_"));try{const response=await fetch(rest,{headers:{Accept:"application/json"}});if(response.ok){const data=await response.json();const source=data.thumbnail?.source||data.originalimage?.source;if(source&&last&&last.id===person.id){img.src=source;img.alt=cname(person);img.classList.remove("hide")}}}catch(e){img.classList.add("hide")}}
 function finish(){const rows=probabilityRows();last=rows[0]?.c||null;const conf=rows[0]?Math.round(rows[0].p*100):0;show("result");if(!last||conf<9){$("guess").textContent=getT().none;speakText(getT().none);$("resultEmoji").textContent="🤔";$("confidence").textContent=getT().confidence+" —";$("resultText").textContent="";$("resultPortrait").classList.add("hide");$("yes").classList.add("hide");$("no").classList.add("hide")}else{$("guess").textContent=cname(last);speakText(cname(last));$("resultEmoji").textContent=last.cat==="sport"?"⚽":last.cat==="anime"?"🎌":last.cat==="game"?"🎮":last.cat==="history"?"🏛️":"🎬";$("confidence").textContent=getT().confidence+" "+conf+"%";$("resultText").textContent=getT().left+": "+rows.length;$("yes").classList.remove("hide");$("no").classList.remove("hide");loadPortrait(last)}}
 function stat(k){let s=JSON.parse(localStorage.getItem("geniusStats")||'{"played":0,"wins":0}');s[k]++;localStorage.setItem("geniusStats",JSON.stringify(s));updateHome()}
 function buildCats(){let labels=getT().cats;let vals=["all","anime","movie","sport","game","history"];$("categories").innerHTML="";vals.forEach((v,i)=>{let b=document.createElement("button");b.className="btn soft";b.textContent=labels[i];b.style.padding="9px";b.onclick=()=>{filter=v;[...$("categories").children].forEach(x=>x.style.borderColor="");b.style.borderColor="var(--gold)"};if(v===filter)b.style.borderColor="var(--gold)";$("categories").appendChild(b)})}

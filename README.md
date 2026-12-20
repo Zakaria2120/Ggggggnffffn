@@ -1,9 +1,11 @@
-# GENIUS AI v2 — Android + Web starter
+# GENIUS AI v2.1 — Expanded character-guessing library
 
 ## What's included
 - Responsive dark interface, Arabic/French/English UI.
 - Character guessing with five answer choices and an information-gain question selector.
-- Starter dataset covering anime, movies/TV, sports and video games.
+- Expanded starter dataset covering anime, movies/TV, football, video games, and historical figures.
+- Added question traits for historical figures, scientists, rulers, explorers, football coaches, referees, goalkeepers, World Cup participation, and Moroccan identity.
+- Added a history category and refreshed the service-worker cache so updated pages can load.
 - Local progress statistics and locally saved character suggestions.
 - PWA manifest + service worker for installable web app.
 - Capacitor Android project configuration.
@@ -40,8 +42,8 @@ Endpoints: `GET /api/health`, `GET/POST /api/suggestions`, `POST /api/feedback`.
 The starter API stores data in a local JSON file. For production, use a managed database, HTTPS, authentication, abuse protection, moderation, and backups.
 
 ## Honest limitations
-- This is a working prototype, not a finished commercial-grade Akinator replacement.
-- The guessing engine uses the included character traits; it does not call an LLM and cannot magically know every character.
+- This is an expanded working prototype, not a complete catalogue of every person or fictional character.
+- The guessing engine uses the included character traits; it does not call an LLM and cannot automatically identify every character. The library is curated and can be expanded further.
 - User suggestions are not automatically added as guessable characters; they need reviewed traits and aliases.
 - No APK has been compiled in this environment because Android SDK and Gradle are unavailable.
 - No website/API has been deployed; deployment requires a hosting account and configuration controlled by the app owner.

@@ -1,0 +1,26 @@
+name: Validate GENIUS-AI page
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  validate-inline-script:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check embedded JavaScript syntax
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)]
+            .map(match => match[1])
+            .filter(source => source.trim().length > 0);
+          if (!scripts.length) throw new Error('No inline JavaScript block was found.');
+          for (const source of scripts) new Function(source);
+          console.log('GENIUS-AI inline JavaScript syntax: OK');
+          NODE

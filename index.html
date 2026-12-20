@@ -30,7 +30,7 @@ en:{intro:"Think of a character, choose a category, and let live search try to g
 const categories=["all","anime","football","sport","actor","music","game","history"];
 const terms={anime:"anime character",football:"association football player",sport:"athlete",actor:"film actor",music:"singer",game:"video game character",history:"historical figure"};
 const propertyNames={P106:["occupation","المهنة","profession"],P27:["nationality","الجنسية","nationalité"],P21:["gender","الجنس","genre"],P31:["type","النوع","type"],P19:["birthplace","مكان الازدياد","lieu de naissance"],P136:["genre","النوع الفني","genre"],P463:["member","عضو في","membre de"],P1344:["competition","شارك في","a participé à"],P800:["knownfor","معروف بـ","connu pour"]};
-let lang="ar",selected="all",people=[],questions=[],asked=[],history=[],current=null,answerLog=[];
+let lang="ar",selected="all",people=[],questions=[],asked=[],history=[],current=null,answerLog=[],excludedIds=new Set();
 const t=()=>I18N[lang];
 function show(id){["home","game","result"].forEach(x=>$(x).classList.toggle("hide",x!==id))}
 function label(e){return e?.labels?.[lang]?.value||e?.labels?.en?.value||e?.labels?.ar?.value||""}
@@ -40,36 +40,29 @@ function buildCategories(){const box=$("categories");box.innerHTML="";t().catego
 function setLanguage(){const x=t();document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";$("intro").textContent=x.intro;$("chooseTitle").textContent=x.choose;$("start").textContent=x.start;$("homeNote").textContent=x.homeNote;$("back").textContent=x.back;$("end").textContent=x.end;$("resultLabel").textContent=x.guess;$("correct").textContent=x.correct;$("wrong").textContent=x.wrong;$("newGame").textContent=x.new;buildCategories();if(current)renderQuestion()}
 async function api(url){const r=await fetch(url,{headers:{Accept:"application/json"}});if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
 async function liveSearch(){
- const queries=selected==="all"?["notable person","fictional character","anime character","athlete","film actor","singer","video game character","historical figure"]:[terms[selected]];
+ const queryMap={all:["football player","anime character","film actor","singer","athlete","video game character","historical figure","basketball player"],anime:["anime character","manga character"],football:["association football player","footballer"],sport:["athlete","Olympic athlete"],actor:["film actor","television actor"],music:["singer","musician"],game:["video game character","video game protagonist"],history:["historical figure","politician","scientist"]};
+ const queries=queryMap[selected]||[terms[selected]||"notable person"];
  const results=await Promise.all(queries.map(term=>api("https://www.wikidata.org/w/api.php?action=wbsearchentities&search="+encodeURIComponent(term)+"&language="+(lang==="ar"?"ar":"en")+"&uselang="+lang+"&type=item&limit=50&format=json&origin=*")));
- let ids=unique(results.flatMap(x=>(x.search||[]).map(y=>y.id).filter(Boolean)));
- if(selected==="all"){const balanced=[];for(let i=0;i<50;i++)for(const result of results){const id=result.search?.[i]?.id;if(id&&!balanced.includes(id))balanced.push(id);if(balanced.length>=50)break}ids=balanced}
- ids=ids.slice(0,50);
- if(!ids.length)throw new Error("empty");
+ const ordered=[];for(let i=0;i<50;i++){for(const result of results){const id=result.search?.[i]?.id;if(id&&!ordered.includes(id))ordered.push(id);}}
+ const ids=ordered.slice(0,70);if(!ids.length)throw new Error("empty");
  const detail=await api("https://www.wikidata.org/w/api.php?action=wbgetentities&ids="+ids.join("%7C")+"&props=labels|descriptions|claims&languages=ar|en|fr&format=json&origin=*");
  const raw=Object.values(detail.entities||{}).filter(e=>e.labels&&(e.labels.en||e.labels.ar||e.labels.fr)&&!(/adult film|pornographic|porn actor|sex industry/i.test((e.descriptions?.en?.value||""))));
- const wanted=new Set(["P106","P27","P21","P31","P19","P136","P463","P1344","P800"]);
- const idsToLabel=[];
- const rows=raw.map(e=>{const imageFile=e.claims?.P18?.[0]?.mainsnak?.datavalue?.value;const image=imageFile?("https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(imageFile.replace(/ /g,"_"))+"?width=480"):"";const features=[];for(const p of wanted){for(const id of claimIds(e.claims||{},p)){features.push(p+":"+id);idsToLabel.push(id)}}return {id:e.id,name:label(e),description:e.descriptions?.[lang]?.value||e.descriptions?.en?.value||e.descriptions?.ar?.value||"",features:unique(features),image,url:"https://www.wikidata.org/wiki/"+e.id}});
- const featureIds=unique(idsToLabel).slice(0,350);
- const labels={};
- for(let i=0;i<featureIds.length;i+=50){const part=featureIds.slice(i,i+50);try{const r=await api("https://www.wikidata.org/w/api.php?action=wbgetentities&ids="+part.join("%7C")+"&props=labels&languages=ar|en|fr&format=json&origin=*");for(const [id,e] of Object.entries(r.entities||{}))labels[id]=label(e)}catch(e){}}
- rows.forEach(person=>{person.features=person.features.filter(f=>labels[f.split(":")[1]]).map(f=>({key:f,prop:f.split(":")[0],value:labels[f.split(":")[1]]}))});
- return rows.filter(p=>p.features.length>=1);
+ const wanted=new Set(["P106","P27","P19","P54","P413","P1344"]);const idsToLabel=[];
+ const rows=raw.map(e=>{const imageFile=e.claims?.P18?.[0]?.mainsnak?.datavalue?.value;const image=imageFile?("https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(imageFile.replace(/ /g,"_"))+"?width=480"):"";const features=[];for(const p of wanted){for(const id of claimIds(e.claims||{},p)){features.push(p+":"+id);idsToLabel.push(id);}}return {id:e.id,name:label(e),description:e.descriptions?.[lang]?.value||e.descriptions?.en?.value||e.descriptions?.ar?.value||"",features:unique(features),image,url:"https://www.wikidata.org/wiki/"+e.id};});
+ const featureIds=unique(idsToLabel).slice(0,450);const labels={};
+ for(let i=0;i<featureIds.length;i+=50){const part=featureIds.slice(i,i+50);try{const r=await api("https://www.wikidata.org/w/api.php?action=wbgetentities&ids="+part.join("%7C")+"&props=labels&languages=ar|en|fr&format=json&origin=*");for(const [id,e] of Object.entries(r.entities||{}))labels[id]=label(e);}catch(e){}}
+ rows.forEach(person=>{person.features=person.features.filter(f=>labels[f.split(":")[1]]).map(f=>({key:f,askKey:f.split(":")[0]+":"+labels[f.split(":")[1]].trim().toLowerCase(),prop:f.split(":")[0],value:labels[f.split(":")[1]]}));});
+ const seenNames=new Set();return rows.filter(p=>{const name=p.name.trim().toLowerCase().replaceAll("ـ","").replaceAll(" ","");if(!name||seenNames.has(name)||!p.features.length)return false;seenNames.add(name);return true;});
 }
 function makeQuestion(){
- const available=new Map();
- people.forEach(p=>p.features.forEach(f=>{if(!available.has(f.key))available.set(f.key,{feature:f,yes:0});available.get(f.key).yes++}));
- const total=people.length,opts=[];
- for(const [key,item] of available){if(asked.includes(key))continue;const ratio=item.yes/total;if(ratio<.12||ratio>.88)continue;const entropy=-(ratio*Math.log2(ratio)+(1-ratio)*Math.log2(1-ratio));const weight=item.feature.prop==="P106"||item.feature.prop==="P27"?1.12:1;opts.push({key,feature:item.feature,score:entropy*weight})}
- opts.sort((a,b)=>b.score-a.score);
- return opts[0]||null;
+ const available=new Map();people.forEach(p=>p.features.forEach(f=>{if(!available.has(f.askKey))available.set(f.askKey,{feature:f,yes:0});available.get(f.askKey).yes++;}));
+ const total=people.length,opts=[];for(const [key,item] of available){if(asked.includes(key))continue;const value=item.feature.value.trim();if(value.length<2||value.length>55||/^(human|person|male|female|entity|unknown)$/i.test(value))continue;const ratio=item.yes/total;if(ratio<.15||ratio>.85)continue;const entropy=-(ratio*Math.log2(ratio)+(1-ratio)*Math.log2(1-ratio));const weight=item.feature.prop==="P106"||item.feature.prop==="P27"?1.35:1;opts.push({key,feature:item.feature,score:entropy*weight});}
+ opts.sort((a,b)=>b.score-a.score);return opts[0]||null;
 }
-function questionText(f){
- const v=f.value;
- if(lang==="ar"){if(f.prop==="P106")return "واش الشخصية خدامة أو معروفة كمـ"+v+"؟";if(f.prop==="P27")return "واش الجنسية ديال الشخصية هي "+v+"؟";if(f.prop==="P21")return "واش الجنس ديال الشخصية "+v+"؟";if(f.prop==="P31")return "واش هادي شخصية من نوع "+v+"؟";if(f.prop==="P19")return "واش تزادت الشخصية فـ "+v+"؟";if(f.prop==="P136")return "واش العمل ديالها من نوع "+v+"؟";if(f.prop==="P463")return "واش الشخصية عضو فـ "+v+"؟";if(f.prop==="P1344")return "واش شاركات فـ "+v+"؟";return "واش معروفة بـ "+v+"؟"}
- if(lang==="fr"){if(f.prop==="P106")return "Cette personne est-elle connue comme « "+v+" » ?";if(f.prop==="P27")return "Sa nationalité est-elle "+v+" ?";if(f.prop==="P21")return "Son genre est-il "+v+" ?";if(f.prop==="P31")return "S'agit-il d'un type « "+v+" » ?";if(f.prop==="P19")return "Cette personne est-elle née à "+v+" ?";if(f.prop==="P136")return "Son genre artistique est-il "+v+" ?";if(f.prop==="P463")return "Est-elle membre de "+v+" ?";if(f.prop==="P1344")return "A-t-elle participé à "+v+" ?";return "Est-elle connue pour "+v+" ?"}
- if(f.prop==="P106")return "Is this person known as a "+v+"?";if(f.prop==="P27")return "Is this person's nationality "+v+"?";if(f.prop==="P21")return "Is this person's gender "+v+"?";if(f.prop==="P31")return "Is this a "+v+"?";if(f.prop==="P19")return "Was this person born in "+v+"?";if(f.prop==="P136")return "Is their genre "+v+"?";if(f.prop==="P463")return "Are they a member of "+v+"?";if(f.prop==="P1344")return "Did they participate in "+v+"?";return "Are they known for "+v+"?";
+function questionText(f){const v=f.value;
+ if(lang==="ar"){if(f.prop==="P106")return "واش الشخصية خدامة فمجال "+v+"؟";if(f.prop==="P27")return "واش جنسية الشخصية هي "+v+"؟";if(f.prop==="P19")return "واش الشخصية تزادت فـ "+v+"؟";if(f.prop==="P54")return "واش لعبات الشخصية مع فريق "+v+"؟";if(f.prop==="P413")return "واش المركز ديال الشخصية هو "+v+"؟";if(f.prop==="P1344")return "واش شاركات الشخصية فـ "+v+"؟";}
+ if(lang==="fr"){if(f.prop==="P106")return "Cette personne travaille-t-elle comme "+v+" ?";if(f.prop==="P27")return "Sa nationalité est-elle "+v+" ?";if(f.prop==="P19")return "Est-elle née à "+v+" ?";if(f.prop==="P54")return "A-t-elle joué pour "+v+" ?";if(f.prop==="P413")return "Son poste est-il "+v+" ?";if(f.prop==="P1344")return "A-t-elle participé à "+v+" ?";}
+ if(f.prop==="P106")return "Does this person work as a "+v+"?";if(f.prop==="P27")return "Is the nationality of this person "+v+"?";if(f.prop==="P19")return "Was this person born in "+v+"?";if(f.prop==="P54")return "Did this person play for "+v+"?";if(f.prop==="P413")return "Is the position of this person "+v+"?";if(f.prop==="P1344")return "Did this person take part in "+v+"?";return "Is this true: "+v+"?";
 }
 function speak(text){try{if(!("speechSynthesis"in window)||!text)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang==="ar"?"ar-MA":lang==="fr"?"fr-FR":"en-US";u.rate=.94;speechSynthesis.speak(u)}catch(e){}}
 function renderQuestion(){
@@ -80,23 +73,23 @@ function renderQuestion(){
 }
 function finish(){
  if(!people.length){show("home");$("status").textContent=t().noResults;return}
- people.sort((a,b)=>b.features.length-a.features.length);const p=people[0];$("guess").textContent=p.name;$("description").textContent=p.description||t().final;const photo=$("guessImage");if(p.image){photo.src=p.image;photo.alt=p.name;photo.classList.remove("hide");photo.onerror=()=>photo.classList.add("hide")}else{photo.removeAttribute("src");photo.alt="";photo.classList.add("hide")}$("source").innerHTML='<a class="link" href="'+p.url+'" target="_blank" rel="noopener">'+t().source+'</a>';show("result");
+ people=people.filter(p=>!excludedIds.has(p.id));if(!people.length){show("home");$("homeNote").textContent=t().noResults;return}people.sort((a,b)=>b.features.length-a.features.length);const p=people[0];$("guess").textContent=p.name;$("description").textContent=p.description||t().final;const photo=$("guessImage");if(p.image){photo.src=p.image;photo.alt=p.name;photo.classList.remove("hide");photo.onerror=()=>photo.classList.add("hide")}else{photo.removeAttribute("src");photo.alt="";photo.classList.add("hide")}$("source").innerHTML='<a class="link" href="'+p.url+'" target="_blank" rel="noopener">'+t().source+'</a>';show("result");
 }
 function answer(value){
  if(!current)return;history.push({people:people.slice(),asked:asked.slice(),current:current});
- const key=current.key;asked.push(key);
+ const key=current.key;asked.push(key);asked.push(current.feature.askKey);
  if(value!=="unknown"){const yes=value==="yes";people=people.filter(p=>p.features.some(f=>f.key===key)===yes)}
  current=null;
  if(!people.length){people=history[history.length-1].people;finish();return}
  renderQuestion();
 }
 async function start(){
- show("game");$("status").innerHTML='<span class="spinner"></span>'+t().loading;$("start").disabled=true;people=[];asked=[];history=[];current=null;
+ show("game");$("status").innerHTML='<span class="spinner"></span>'+t().loading;$("start").disabled=true;people=[];asked=[];history=[];current=null;excludedIds=new Set();
  try{people=await liveSearch();if(!people.length){show("home");$("homeNote").textContent=t().noResults;return}renderQuestion()}catch(e){show("home");$("homeNote").textContent=t().err}
  finally{$("start").disabled=false}
 }
 $("answers").addEventListener("click",e=>{const b=e.target.closest("[data-answer]");if(b)answer(b.dataset.answer)});
-$("start").onclick=start;$("lang").onchange=e=>{lang=e.target.value;setLanguage()};$("back").onclick=()=>{const h=history.pop();if(!h)return;people=h.people;asked=h.asked;current=null;renderQuestion()};$("end").onclick=()=>finish();$("correct").onclick=()=>{alert(t().correct);show("home")};$("wrong").onclick=()=>{people=people.slice(1);finish()};$("newGame").onclick=()=>{show("home")};
+$("start").onclick=start;$("lang").onchange=e=>{lang=e.target.value;setLanguage()};$("back").onclick=()=>{const h=history.pop();if(!h)return;people=h.people;asked=h.asked;current=null;renderQuestion()};$("end").onclick=()=>finish();$("correct").onclick=()=>{alert(t().correct);show("home")};$("wrong").onclick=()=>{const id=$("source").querySelector("a")?.href?.split("/").pop();if(id)excludedIds.add(id);finish()};$("newGame").onclick=()=>{show("home")};
 let speech=true;
 $("sound").onclick=()=>{speech=!speech;$("sound").textContent=speech?"🔊":"🔇";if(!speech&&"speechSynthesis"in window)speechSynthesis.cancel();else if(speech)speak($("question").textContent)};
 setLanguage();

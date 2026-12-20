@@ -28,7 +28,7 @@ fr:{intro:"Pense à un personnage, choisis une catégorie et laisse la recherche
 en:{intro:"Think of a character, choose a category, and let live search try to guess it.",choose:"Choose a category",start:"Search and play",homeNote:"Information is fetched live from Wikidata. No character library is stored in the app.",categories:["All","Anime","Football","Sports","Actors","Music","Video games","History"],q:"Question based on search results",yes:"Yes",no:"No",unknown:"I don't know",back:"Back",end:"End round",loading:"Searching the web for characters...",noResults:"Not enough results. Try another category.",guess:"Best live-search match",correct:"Great, found it!",wrong:"I'll remove that guess and try the next one.",new:"New game",question:"Question",people:"characters",final:"Is this the character you were thinking of?",source:"Source: Wikidata",unknownFeature:"I don't know",err:"Search failed. Check your internet connection.",searching:"Analysing facts and choosing a useful question...",done:"There are no more reliable questions. Here is the closest match."}
 };
 const categories=["all","anime","football","sport","actor","music","game","history"];
-const terms={all:"notable person",anime:"anime character",football:"association football player",sport:"athlete",actor:"film actor",music:"singer",game:"video game character",history:"historical figure"};
+const terms={anime:"anime character",football:"association football player",sport:"athlete",actor:"film actor",music:"singer",game:"video game character",history:"historical figure"};
 const propertyNames={P106:["occupation","المهنة","profession"],P27:["nationality","الجنسية","nationalité"],P21:["gender","الجنس","genre"],P31:["type","النوع","type"],P19:["birthplace","مكان الازدياد","lieu de naissance"],P136:["genre","النوع الفني","genre"],P463:["member","عضو في","membre de"],P1344:["competition","شارك في","a participé à"],P800:["knownfor","معروف بـ","connu pour"]};
 let lang="ar",selected="all",people=[],questions=[],asked=[],history=[],current=null,answerLog=[];
 const t=()=>I18N[lang];
@@ -40,12 +40,14 @@ function buildCategories(){const box=$("categories");box.innerHTML="";t().catego
 function setLanguage(){const x=t();document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";$("intro").textContent=x.intro;$("chooseTitle").textContent=x.choose;$("start").textContent=x.start;$("homeNote").textContent=x.homeNote;$("back").textContent=x.back;$("end").textContent=x.end;$("resultLabel").textContent=x.guess;$("correct").textContent=x.correct;$("wrong").textContent=x.wrong;$("newGame").textContent=x.new;buildCategories();if(current)renderQuestion()}
 async function api(url){const r=await fetch(url,{headers:{Accept:"application/json"}});if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
 async function liveSearch(){
- const term=terms[selected]||terms.all;
- const search=await api("https://www.wikidata.org/w/api.php?action=wbsearchentities&search="+encodeURIComponent(term)+"&language="+(lang==="ar"?"ar":"en")+"&uselang="+lang+"&type=item&limit=50&format=json&origin=*");
- const ids=unique((search.search||[]).map(x=>x.id).filter(Boolean)).slice(0,50);
+ const queries=selected==="all"?["notable person","fictional character","anime character","athlete","film actor","singer","video game character","historical figure"]:[terms[selected]];
+ const results=await Promise.all(queries.map(term=>api("https://www.wikidata.org/w/api.php?action=wbsearchentities&search="+encodeURIComponent(term)+"&language="+(lang==="ar"?"ar":"en")+"&uselang="+lang+"&type=item&limit=50&format=json&origin=*")));
+ let ids=unique(results.flatMap(x=>(x.search||[]).map(y=>y.id).filter(Boolean)));
+ if(selected==="all"){const balanced=[];for(let i=0;i<50;i++)for(const result of results){const id=result.search?.[i]?.id;if(id&&!balanced.includes(id))balanced.push(id);if(balanced.length>=50)break}ids=balanced}
+ ids=ids.slice(0,50);
  if(!ids.length)throw new Error("empty");
  const detail=await api("https://www.wikidata.org/w/api.php?action=wbgetentities&ids="+ids.join("%7C")+"&props=labels|descriptions|claims&languages=ar|en|fr&format=json&origin=*");
- const raw=Object.values(detail.entities||{}).filter(e=>e.labels&&(e.labels.en||e.labels.ar||e.labels.fr));
+ const raw=Object.values(detail.entities||{}).filter(e=>e.labels&&(e.labels.en||e.labels.ar||e.labels.fr)&&!(/adult film|pornographic|porn actor|sex industry/i.test((e.descriptions?.en?.value||""))));
  const wanted=new Set(["P106","P27","P21","P31","P19","P136","P463","P1344","P800"]);
  const idsToLabel=[];
  const rows=raw.map(e=>{const features=[];for(const p of wanted){for(const id of claimIds(e.claims||{},p)){features.push(p+":"+id);idsToLabel.push(id)}}return {id:e.id,name:label(e),description:e.descriptions?.[lang]?.value||e.descriptions?.en?.value||e.descriptions?.ar?.value||"",features:unique(features),url:"https://www.wikidata.org/wiki/"+e.id}});
@@ -69,11 +71,12 @@ function questionText(f){
  if(lang==="fr"){if(f.prop==="P106")return "Cette personne est-elle connue comme « "+v+" » ?";if(f.prop==="P27")return "Sa nationalité est-elle "+v+" ?";if(f.prop==="P21")return "Son genre est-il "+v+" ?";if(f.prop==="P31")return "S'agit-il d'un type « "+v+" » ?";if(f.prop==="P19")return "Cette personne est-elle née à "+v+" ?";if(f.prop==="P136")return "Son genre artistique est-il "+v+" ?";if(f.prop==="P463")return "Est-elle membre de "+v+" ?";if(f.prop==="P1344")return "A-t-elle participé à "+v+" ?";return "Est-elle connue pour "+v+" ?"}
  if(f.prop==="P106")return "Is this person known as a "+v+"?";if(f.prop==="P27")return "Is this person's nationality "+v+"?";if(f.prop==="P21")return "Is this person's gender "+v+"?";if(f.prop==="P31")return "Is this a "+v+"?";if(f.prop==="P19")return "Was this person born in "+v+"?";if(f.prop==="P136")return "Is their genre "+v+"?";if(f.prop==="P463")return "Are they a member of "+v+"?";if(f.prop==="P1344")return "Did they participate in "+v+"?";return "Are they known for "+v+"?";
 }
+function speak(text){try{if(!("speechSynthesis"in window)||!text)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang==="ar"?"ar-MA":lang==="fr"?"fr-FR":"en-US";u.rate=.94;speechSynthesis.speak(u)}catch(e){}}
 function renderQuestion(){
  if(!people.length){finish();return}
  current=makeQuestion();
  if(!current||asked.length>=18||people.length===1){finish();return}
- $("step").textContent=t().question+" "+(asked.length+1);$("count").textContent=people.length+" "+t().people;$("question").textContent=questionText(current.feature);$("qLabel").textContent=t().q;$("bar").style.width=Math.min(100,asked.length/18*100)+"%";$("status").textContent=t().searching;
+ $("step").textContent=t().question+" "+(asked.length+1);$("count").textContent=people.length+" "+t().people;$("question").textContent=questionText(current.feature);$("qLabel").textContent=t().q;$("bar").style.width=Math.min(100,asked.length/18*100)+"%";$("status").textContent=people.length+" "+t().people+" · "+t().searching;if(speech)speak(questionText(current.feature));
 }
 function finish(){
  if(!people.length){show("home");$("status").textContent=t().noResults;return}
@@ -95,7 +98,7 @@ async function start(){
 $("answers").addEventListener("click",e=>{const b=e.target.closest("[data-answer]");if(b)answer(b.dataset.answer)});
 $("start").onclick=start;$("lang").onchange=e=>{lang=e.target.value;setLanguage()};$("back").onclick=()=>{const h=history.pop();if(!h)return;people=h.people;asked=h.asked;current=null;renderQuestion()};$("end").onclick=()=>finish();$("correct").onclick=()=>{alert(t().correct);show("home")};$("wrong").onclick=()=>{people=people.slice(1);finish()};$("newGame").onclick=()=>{show("home")};
 let speech=true;
-$("sound").onclick=()=>{speech=!speech;$("sound").textContent=speech?"🔊":"🔇";if(!speech&&"speechSynthesis"in window)speechSynthesis.cancel();else if(speech&&"speechSynthesis"in window){const u=new SpeechSynthesisUtterance($("question").textContent);u.lang=lang==="ar"?"ar-MA":lang==="fr"?"fr-FR":"en-US";speechSynthesis.speak(u)}};
+$("sound").onclick=()=>{speech=!speech;$("sound").textContent=speech?"🔊":"🔇";if(!speech&&"speechSynthesis"in window)speechSynthesis.cancel();else if(speech)speak($("question").textContent)};
 setLanguage();
 // Clear the previous prototype's saved character data and old app caches.
 try{localStorage.removeItem("geniusCustom");localStorage.removeItem("geniusOnlineV2");localStorage.removeItem("geniusStats")}catch(e){}

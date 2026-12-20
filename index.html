@@ -304,13 +304,13 @@ function start(){candidates=DB.filter(c=>filter==="all"||c.cat===filter);answers
 function renderQ(){const rows=probabilityRows();prefetchPortraits(rows);const count=Object.keys(answers).length;if(!rows.length||count>=Q.length||(count>=6&&rows[0].p>=.82)){finish();return}currentQ=chooseQ();if(!currentQ){finish();return}candidates=rows.map(r=>r.c);$("qnum").textContent=getT().q+" "+(count+1)+" / "+Q.length;$("remaining").textContent=rows.length+" "+getT().left;$("bar").style.width=(count/Q.length*100)+"%";$("question").textContent=qtext(currentQ);speakText(qtext(currentQ));$("answers").innerHTML="";[["yes",1],["probably",.5],["no",-1],["unlikely",-.5],["unknown",null]].forEach(([key,val])=>{let b=document.createElement("button");b.className="btn "+(val===null?"soft":"");b.textContent=getT()[key];b.onclick=()=>answer(currentQ[0],val);$("answers").appendChild(b)})}
 function answer(k,v){stack.push({answers:{...answers},candidates:[...candidates]});answers[k]=v;discoverOnlineCharacters(k,v);renderQ()}
 const onlineSearchTerms={anime:"anime character",game:"video game character",movie:"film actor",actor:"actor",football:"association football player",singer:"singer",historical:"historical figure",scientist:"scientist",moroccan:"Moroccan public figure",arabic:"Arab actor",basketball:"basketball player",musician:"musician",detective:"fictional detective"};
-const onlineSearched=new Set();let onlineBusy=false;
+const onlineSearched=new Set(),onlineQueue=[];let onlineBusy=false;
 const occupationTags={"Q33999":["actor"],"Q937857":["football"],"Q177220":["singer"],"Q901":["scientist"],"Q49757":["writer"],"Q82955":["politician"],"Q245068":["comedian"],"Q2526255":["director"],"Q4610556":["model"]};
 const countryTags={"Q1028":["moroccan","arabic"],"Q79":["arabic"],"Q884":["korean"],"Q668":["indian"],"Q30":["american"],"Q145":["british"],"Q16":["canadian"],"Q142":["french"]};
 function wikidataImage(claims){const v=claims?.P18?.[0]?.mainsnak?.datavalue?.value;return typeof v==="string"?"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(v.replace(/ /g,"_"))+"?width=420":""}
 async function discoverOnlineCharacters(trigger,value){
  if(value!==1&&value!==.5)return;
- const term=onlineSearchTerms[trigger];if(!term||onlineSearched.has(trigger)||onlineBusy)return;
+ const term=onlineSearchTerms[trigger];if(!term||onlineSearched.has(trigger))return;if(onlineBusy){onlineQueue.push([trigger,value]);return}
  if(filter!=="all"&&trigger==="anime"&&filter!=="anime")return;
  if(filter!=="all"&&trigger==="game"&&filter!=="game")return;
  if(filter!=="all"&&trigger==="movie"&&filter!=="movie")return;
@@ -336,7 +336,7 @@ async function discoverOnlineCharacters(trigger,value){
    const fictional=instance.includes("Q95074")||/fictional character|anime character|video game character/i.test(desc);
    if(human||fictional){known.add("real");if(human)tags.add("real")}
    const occ=(claims.P106||[]).map(x=>x.mainsnak?.datavalue?.value?.id).filter(Boolean);
-   if(occ.length){for(const tag of ["actor","football","singer","scientist","writer","politician","comedian","director","model"]){known.add(tag)}for(const oid of occ){for(const tag of occupationTags[oid]||[])tags.add(tag)}}
+   if(occ.length){for(const tag of ["actor","actress","football","singer","scientist","writer","politician","comedian","director","model"]){known.add(tag)}for(const oid of occ){for(const tag of occupationTags[oid]||[])tags.add(tag)}if(occ.includes("Q33999")){if(gender==="Q6581072")tags.add("actress");else tags.add("actor")}}
    const countries=(claims.P27||[]).map(x=>x.mainsnak?.datavalue?.value?.id).filter(Boolean);
    if(countries.length){for(const key of ["moroccan","arabic","korean","indian","american","british","canadian","french"])known.add(key);for(const cid of countries){for(const tag of countryTags[cid]||[])tags.add(tag)}}
    if(trigger==="anime"||trigger==="game"||trigger==="movie"||trigger==="football"||trigger==="basketball"||trigger==="musician"||trigger==="detective"){known.add(trigger);tags.add(trigger)}
@@ -361,7 +361,7 @@ async function discoverOnlineCharacters(trigger,value){
    if($("total"))$("total").textContent=DB.length;
   }else if(status)status.textContent="ما لقيتش نتائج جديدة مناسبة هاد المرة";
  }catch(e){if(status)status.textContent="البحث المباشر ما توفرش دابا؛ غادي نكمل بالقاعدة المحلية"}
- finally{onlineBusy=false}
+ finally{onlineBusy=false;const next=onlineQueue.shift();if(next)discoverOnlineCharacters(next[0],next[1])}
 }
 const portraitCache=new Map(),portraitPending=new Map();
 async function findPortrait(person){if(!person)return"";if(person.image){portraitCache.set(person.id,person.image);return person.image}if(portraitCache.has(person.id))return portraitCache.get(person.id);if(portraitPending.has(person.id))return portraitPending.get(person.id);const task=(async()=>{const queries=[["en",person.en],["fr",person.fr],["ar",person.ar]].filter((x,i,a)=>x[1]&&a.findIndex(y=>y[1]===x[1])===i);for(const [wiki,title] of queries){try{const api="https://"+wiki+".wikipedia.org/w/api.php?action=query&format=json&prop=pageimages&piprop=thumbnail&pithumbsize=420&redirects=1&titles="+encodeURIComponent(title)+"&origin=*";const response=await fetch(api,{headers:{Accept:"application/json"}});if(!response.ok)continue;const data=await response.json();const page=Object.values(data.query?.pages||{})[0];if(page?.thumbnail?.source){portraitCache.set(person.id,page.thumbnail.source);return page.thumbnail.source}}catch(e){}}try{const rest="https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent((person.en||person.fr||"").replace(/ /g,"_"));const response=await fetch(rest,{headers:{Accept:"application/json"}});if(response.ok){const data=await response.json();const source=data.thumbnail?.source||data.originalimage?.source;if(source){portraitCache.set(person.id,source);return source}}}catch(e){}portraitCache.set(person.id,"");return""})();portraitPending.set(person.id,task);try{return await task}finally{portraitPending.delete(person.id)}}

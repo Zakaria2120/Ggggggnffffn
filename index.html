@@ -354,7 +354,7 @@ function addUniquePerson(raw){
 }
 C.forEach(person=>addUniquePerson(person));
 try{JSON.parse(localStorage.getItem("geniusCustom")||"[]").forEach((c,i)=>{if(Array.isArray(c.tags)&&c.tags.length)addUniquePerson({...c,id:"u"+i,knownTags:c.knownTags||[]})})}catch{}
-try{JSON.parse(localStorage.getItem("geniusOnline")||"[]").forEach(c=>addUniquePerson(c))}catch{}
+try{JSON.parse(localStorage.getItem("geniusOnlineV2")||"[]").forEach(c=>addUniquePerson(c))}catch{}
 function answerLikelihood(has,v){if(v===null)return 1;if(v===1)return has?.94:.06;if(v===.5)return has?.72:.28;if(v===-1)return has?.06:.94;if(v===-.5)return has?.28:.72;return 1}
 function probabilityRows(){if(!candidates.length)return[];const rows=candidates.map(c=>{let log=0;for(const [k,v] of Object.entries(answers)){const known=!c.knownTags||c.knownTags.has(k);const p=known?answerLikelihood(c.tags.has(k),v):1;log+=Math.log(Math.max(p,1e-9))}return{c,log}});const max=Math.max(...rows.map(x=>x.log));const weights=rows.map(x=>Math.exp(x.log-max));const total=weights.reduce((a,b)=>a+b,0)||1;return rows.map((x,i)=>({c:x.c,p:weights[i]/total})).sort((a,b)=>b.p-a.p)}
 function chooseQ(){
@@ -446,7 +446,7 @@ async function discoverOnlineCharacters(trigger,value){
   if(added.length){
    for(const p of added)addUniquePerson(p);
    const saved=DB.filter(x=>x.source==="Wikidata").slice(-180).map(x=>({...x,tags:[...x.tags],knownTags:[...(x.knownTags||[])]}));
-   try{localStorage.setItem("geniusOnline",JSON.stringify(saved))}catch(e){}
+   try{localStorage.setItem("geniusOnlineV2",JSON.stringify(saved))}catch(e){}
    if(status)status.textContent="✓ تزادو "+added.length+" شخصيات جديدة من Wikidata";
    if($("total"))$("total").textContent=DB.length;if(!$("game").classList.contains("hide")){candidates=DB.filter(c=>filter==="all"||c.cat===filter);renderQ();}
   }else if(status)status.textContent="ما لقيتش نتائج جديدة مناسبة هاد المرة";

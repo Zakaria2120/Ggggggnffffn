@@ -159,11 +159,14 @@ function finish(){
 function answer(value){
  if(!current)return;
  history.push({people:people.slice(),asked:asked.slice(),current:current,scores:{...scores},usedTemplates:[...usedQuestionTemplates]});
- const key=current.key;asked.push(key);if(current.template)usedQuestionTemplates.add(current.template.id);
+ const key=current.key,prop=current.feature.prop;asked.push(key);if(current.template)usedQuestionTemplates.add(current.template.id);
  if(value!=="unknown"){
-  people.forEach(p=>{const hasFact=p.features.some(f=>f.askKey===key);scores[p.id]=(scores[p.id]||0)+(hasFact===(value==="yes")?3:-3);});
-  const matching=people.filter(p=>p.features.some(f=>f.askKey===key));
-  const next=value==="yes"?matching:people.filter(p=>!matching.some(m=>m.id===p.id));
+  // Wikidata absence is NOT a "no". Only compare candidates with an explicitly known value for this property.
+  const known=people.filter(p=>p.features.some(f=>f.prop===prop));
+  const matching=known.filter(p=>p.features.some(f=>f.askKey===key));
+  known.forEach(p=>{const hasFact=p.features.some(f=>f.askKey===key);scores[p.id]=(scores[p.id]||0)+(hasFact===(value==="yes")?3:-3);});
+  const next=value==="yes"?matching:known.filter(p=>!p.features.some(f=>f.askKey===key));
+  // If Wikidata does not contain enough evidence, preserve the current candidates rather than deleting them.
   if(next.length)people=next;
  }
  current=null;renderQuestion();

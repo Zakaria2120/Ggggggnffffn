@@ -73,21 +73,28 @@ function claimIds(claims,p){return (claims[p]||[]).map(c=>c.mainsnak?.datavalue?
 function unique(a){return [...new Set(a)]}
 function buildCategories(){const box=$("categories");box.innerHTML="";t().categories.forEach((name,i)=>{const b=document.createElement("button");b.className="cat"+(categories[i]===selected?" active":"");b.textContent=name;b.onclick=()=>{selected=categories[i];buildCategories()};box.appendChild(b)})}
 function setLanguage(){const x=t();document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";$("intro").textContent=x.intro;$("chooseTitle").textContent=x.choose;$("start").textContent=x.start;$("homeNote").textContent=x.homeNote;$("back").textContent=x.back;$("end").textContent=x.end;$("resultLabel").textContent=x.guess;$("correct").textContent=x.correct;$("wrong").textContent=x.wrong;$("newGame").textContent=x.new;buildCategories();if(current)renderQuestion()}
-async function api(url){const r=await fetch(url,{headers:{Accept:"application/json"}});if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
+async function api(url){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),12000);try{const r=await fetch(url,{headers:{Accept:"application/json"},signal:controller.signal});if(!r.ok)throw new Error("HTTP "+r.status);return await r.json()}finally{clearTimeout(timer)}}
 async function liveSearch(){
  const queryMap={all:["football player","anime character","film actor","singer","athlete","video game character","historical figure","basketball player"],anime:["anime character","manga character"],football:["association football player","footballer"],sport:["athlete","Olympic athlete"],actor:["film actor","television actor"],music:["singer","musician"],game:["video game character","video game protagonist"],history:["historical figure","politician","scientist"]};
- const queries=queryMap[selected]||[terms[selected]||"notable person"];
- const results=await Promise.all(queries.map(term=>api("https://www.wikidata.org/w/api.php?action=wbsearchentities&search="+encodeURIComponent(term)+"&language="+(lang==="ar"?"ar":"en")+"&uselang="+lang+"&type=item&limit=50&format=json&origin=*")));
- const ordered=[];for(let i=0;i<50;i++){for(const result of results){const id=result.search?.[i]?.id;if(id&&!ordered.includes(id))ordered.push(id);}}
- const ids=ordered.slice(0,70);if(!ids.length)throw new Error("empty");
- const detail=await api("https://www.wikidata.org/w/api.php?action=wbgetentities&ids="+ids.join("%7C")+"&props=labels|descriptions|claims&languages=ar|en|fr&format=json&origin=*");
- const raw=Object.values(detail.entities||{}).filter(e=>e.labels&&(e.labels.en||e.labels.ar||e.labels.fr)&&!(/adult film|pornographic|porn actor|sex industry/i.test((e.descriptions?.en?.value||""))));
- const wanted=new Set(["P106","P27","P19","P54","P413","P1344","P136","P463","P69","P166","P800"]);const idsToLabel=[];
+ const queries=queryMap[selected]||["notable person"];
+ const results=await Promise.allSettled(queries.map(term=>api("https://www.wikidata.org/w/api.php?action=wbsearchentities&search="+encodeURIComponent(term)+"&language="+(lang==="ar"?"ar":"en")+"&uselang="+lang+"&type=item&limit=30&format=json&origin=*")));
+ const ordered=[];for(let i=0;i<30;i++){for(const result of results){const id=result.status==="fulfilled"?result.value.search?.[i]?.id:null;if(id&&!ordered.includes(id))ordered.push(id);}}
+ const ids=ordered.slice(0,60);if(!ids.length)throw new Error("No search results");
+ const entities={};
+ for(let i=0;i<ids.length;i+=20){
+  const part=ids.slice(i,i+20);
+  try{const detail=await api("https://www.wikidata.org/w/api.php?action=wbgetentities&ids="+part.join("%7C")+"&props=labels|descriptions|claims&languages=ar|en|fr&format=json&origin=*");Object.assign(entities,detail.entities||{});}catch(e){}
+ }
+ const wanted=new Set(["P106","P27","P19","P54","P413","P1344","P136","P463","P69","P166","P800"]);
+ const raw=Object.values(entities).filter(e=>e.labels&&(e.labels.en||e.labels.ar||e.labels.fr)&&!(/adult film|pornographic|porn actor|sex industry/i.test((e.descriptions?.en?.value||""))));
+ const idsToLabel=[];
  const rows=raw.map(e=>{const imageFile=e.claims?.P18?.[0]?.mainsnak?.datavalue?.value;const image=imageFile?("https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(imageFile.replace(/ /g,"_"))+"?width=480"):"";const features=[];for(const p of wanted){for(const id of claimIds(e.claims||{},p)){features.push(p+":"+id);idsToLabel.push(id);}}return {id:e.id,name:label(e),description:e.descriptions?.[lang]?.value||e.descriptions?.en?.value||e.descriptions?.ar?.value||"",features:unique(features),image,url:"https://www.wikidata.org/wiki/"+e.id};});
- const featureIds=unique(idsToLabel).slice(0,450);const labels={};
- for(let i=0;i<featureIds.length;i+=50){const part=featureIds.slice(i,i+50);try{const r=await api("https://www.wikidata.org/w/api.php?action=wbgetentities&ids="+part.join("%7C")+"&props=labels&languages=ar|en|fr&format=json&origin=*");for(const [id,e] of Object.entries(r.entities||{}))labels[id]=label(e);}catch(e){}}
+ const featureIds=unique(idsToLabel).slice(0,350),labels={};
+ for(let i=0;i<featureIds.length;i+=40){const part=featureIds.slice(i,i+40);try{const result=await api("https://www.wikidata.org/w/api.php?action=wbgetentities&ids="+part.join("%7C")+"&props=labels&languages=ar|en|fr&format=json&origin=*");for(const [id,e] of Object.entries(result.entities||{}))labels[id]=label(e);}catch(e){}}
  rows.forEach(person=>{person.features=person.features.filter(f=>labels[f.split(":")[1]]).map(f=>({key:f,askKey:f.split(":")[0]+":"+labels[f.split(":")[1]].trim().toLowerCase(),prop:f.split(":")[0],value:labels[f.split(":")[1]]}));});
- const seenNames=new Set();return rows.filter(p=>{const name=p.name.trim().toLowerCase().replaceAll("ـ","").replaceAll(" ","");if(!name||seenNames.has(name)||!p.features.length)return false;seenNames.add(name);return true;});
+ const seenNames=new Set();const filtered=rows.filter(p=>{const name=p.name.trim().toLowerCase().replaceAll("ـ","").replaceAll(" ","");if(!name||seenNames.has(name)||!p.features.length)return false;seenNames.add(name);return true;});
+ if(!filtered.length)throw new Error("No usable character facts");
+ return filtered;
 }
 function makeQuestion(){
  const available=new Map();
@@ -137,7 +144,7 @@ function renderQuestion(){
   enrichNearGuess().catch(()=>{}).finally(()=>{lateSearchDone=true;lateSearchBusy=false;renderQuestion()});return;
  }
  if(!current)current=makeQuestion();
- if(!current||asked.length>=40||people.length===1){finish();return}
+ if(people.length===1||asked.length>=40){finish();return}if(!current){$("status").textContent=lang==="ar"?"ما لقيتش معلومة موثوقة كافية باش نطرح سؤال آخر. جرّب مجالاً آخر أو أعد البحث.":"Not enough reliable facts for another question. Try another category."; $("answers").classList.add("hide"); return} $("answers").classList.remove("hide");
  $("step").textContent=t().question+" "+(asked.length+1);$("count").textContent=people.length+" "+t().people;$("question").textContent=questionText(current.feature,current.template);$("qLabel").textContent=t().q;$("bar").style.width=Math.min(100,asked.length/40*100)+"%";$("status").textContent=people.length+" "+t().people+" · "+t().searching;if(speech)speak(questionText(current.feature,current.template));
 }
 function finish(){
@@ -154,7 +161,10 @@ function answer(value){
  history.push({people:people.slice(),asked:asked.slice(),current:current,scores:{...scores},usedTemplates:[...usedQuestionTemplates]});
  const key=current.key;asked.push(key);if(current.template)usedQuestionTemplates.add(current.template.id);
  if(value!=="unknown"){
-  people.forEach(p=>{if(p.features.some(f=>f.key===key))scores[p.id]=(scores[p.id]||0)+(value==="yes"?3:-3);});
+  people.forEach(p=>{const hasFact=p.features.some(f=>f.askKey===key);scores[p.id]=(scores[p.id]||0)+(hasFact===(value==="yes")?3:-3);});
+  const matching=people.filter(p=>p.features.some(f=>f.askKey===key));
+  const next=value==="yes"?matching:people.filter(p=>!matching.some(m=>m.id===p.id));
+  if(next.length)people=next;
  }
  current=null;renderQuestion();
 }

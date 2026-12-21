@@ -1,24 +1,48 @@
-# GENIUS AI — Local Question Bank Edition
+# GENIUS AI v2 — Android + Web starter
 
-GENIUS AI is a character-guessing game with a built-in question-template bank and a device-local character library.
+## What's included
+- Responsive dark interface, Arabic/French/English UI.
+- Character guessing with five answer choices and an information-gain question selector.
+- Starter dataset covering anime, movies/TV, sports and video games.
+- Local progress statistics and locally saved character suggestions.
+- PWA manifest + service worker for installable web app.
+- Capacitor Android project configuration.
+- Optional lightweight Node.js API for health checks and collecting character suggestions/feedback.
 
-## How the game works
-- Question wording is stored inside the app. It is selected locally during play; the app does not fetch questions from a website.
-- The first time a category is played, the app needs an internet connection to collect character facts from Wikidata.
-- The discovered characters and their facts are saved in the browser's local storage on this device, by category.
-- Later rounds use the saved library and can run without internet.
-- Use **Update character library** on the home screen when you want to refresh the saved character facts from Wikidata.
-- Answers narrow and rank the candidates. If the first guess is wrong, the game tries the next candidate.
-- Arabic, French and English interface and question templates are included.
+## Run the web app locally
+Open `www/index.html` in a browser, or run a static server:
+```bash
+npx http-server www
+```
+To publish the web version, upload the `www` folder to a static host (Netlify, Vercel, GitHub Pages, etc.). HTTPS is recommended for PWA installation.
 
-## Important notes
-- The saved character library belongs to this browser/device. It is not automatically shared across phones or browsers.
-- Clearing site data, browser storage, or uninstalling the app may erase the saved library.
-- The first online collection is limited by the quality and coverage of Wikidata. A local saved library is not the same as a complete encyclopedia.
-- The question templates are local; their factual values come from the saved character facts.
-- Spoken questions use the browser/device speech engine when available.
+## Build the Android APK
+You need Node.js, a JDK supported by your Android Gradle Plugin, Android Studio, and Android SDK. This workspace does not include Android SDK/Gradle, so the APK must be compiled on a machine with those tools:
+```bash
+npm install
+npx cap add android
+npx cap sync android
+npx cap open android
+```
+In Android Studio: Build > Build Bundle(s) / APK(s) > Build APK(s). The generated debug APK is under `android/app/build/outputs/apk/debug/`.
 
-## Publish on GitHub Pages
-1. Open repository Settings → Pages.
-2. Select Deploy from a branch, choose `main`, and select `/(root)`.
-3. Save and wait for GitHub Pages to deploy.
+## Build APK in GitHub Actions (without Android Studio on your PC)\n1. Create a GitHub repository and upload this project.\n2. Open the repository's Actions tab.\n3. Run **Build GENIUS AI APK** using Run workflow (or push to `main`).\n4. When it finishes, download the `GENIUS-AI-debug-APK` artifact from the workflow run.\n\nThis workflow is included as `.github/workflows/android-apk.yml`. It still requires you to upload the project to your own GitHub account and start the build.\n\n## Optional online API
+The app can submit character suggestions to an API if configured. Deploy `server/` as a Node service, then edit `www/config.js`:
+```js
+window.GENIUS_CONFIG = { API_BASE_URL: "https://YOUR-DEPLOYED-API" };
+```
+Start API locally:
+```bash
+cd server
+npm start
+```
+Endpoints: `GET /api/health`, `GET/POST /api/suggestions`, `POST /api/feedback`.
+The starter API stores data in a local JSON file. For production, use a managed database, HTTPS, authentication, abuse protection, moderation, and backups.
+
+## Honest limitations
+- This is a working prototype, not a finished commercial-grade Akinator replacement.
+- The guessing engine uses the included character traits; it does not call an LLM and cannot magically know every character.
+- User suggestions are not automatically added as guessable characters; they need reviewed traits and aliases.
+- No APK has been compiled in this environment because Android SDK and Gradle are unavailable.
+- No website/API has been deployed; deployment requires a hosting account and configuration controlled by the app owner.
+- Use only licensed character art, names and trademarks in a public release.

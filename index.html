@@ -2,192 +2,137 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#100b20"><meta name="description" content="GENIUS AI — لعبة تخمين الشخصيات ببنك أسئلة محلي ومكتبة شخصيات محفوظة">
+<meta name="theme-color" content="#0b0916"><meta name="description" content="GENIUS AI — لعبة تخمين الشخصيات">
 <link rel="manifest" href="manifest.json"><title>GENIUS AI</title>
 <style>
-:root{color-scheme:dark;--bg:#100b20;--panel:#1d1631;--line:#49365f;--gold:#f4c66d;--purple:#a88aff;--muted:#b8aecb;--white:#fffaff}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#50305d 0,#171024 48%,#0b0813 100%);color:var(--white);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-button,select{font:inherit}.app{max-width:760px;margin:auto;padding:16px 13px 36px}.top{display:flex;align-items:center;justify-content:space-between;gap:10px}.brand{font-weight:950;color:var(--gold);letter-spacing:1px}.top-actions{display:flex;gap:8px}.select,.ghost{background:#2b2140;border:1px solid var(--line);border-radius:12px;color:white;padding:9px 11px}
-.hero{text-align:center;padding:32px 8px 20px}.orb{width:112px;height:112px;border-radius:50%;margin:auto auto 12px;display:grid;place-items:center;font-size:65px;background:linear-gradient(145deg,#ffe5a1,#b77bdb 80%);border:4px solid #ffe5a1;box-shadow:0 10px 40px #0008}.hero h1{font-size:clamp(34px,8vw,48px);margin:0;color:#ffe4a5}.sub{color:var(--muted);line-height:1.8;max-width:520px;margin:8px auto 20px}
-.panel{background:linear-gradient(145deg,#241b39,#171124);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 18px 55px #0005}.section-title{font-weight:900;margin:0 0 12px}.categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.cat{background:#302342;border:1px solid #5b4775;color:#fff;border-radius:13px;padding:12px 8px;font-weight:750}.cat.active{border-color:var(--gold);background:#49334e;color:#ffe4a5}.btn{border:0;border-radius:14px;padding:14px 16px;font-weight:850;cursor:pointer;background:linear-gradient(100deg,#f3ce7b,#e9a94e);color:#26172b}.btn.alt{background:#302442;color:#fff;border:1px solid #59466f}.btn:disabled{opacity:.45;cursor:wait}.actions{display:grid;gap:10px;margin-top:15px}.hide{display:none!important}.muted{color:var(--muted)}.tiny{font-size:12px;line-height:1.7}.status{margin:12px 0;color:#d9c8f2;min-height:22px;font-size:13px}.game-head{display:flex;justify-content:space-between;gap:8px;color:var(--gold);font-size:12px;font-weight:800}.progress{height:7px;background:#382b4b;border-radius:20px;overflow:hidden;margin:12px 0 17px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--gold));transition:width .25s}.question-card{background:linear-gradient(145deg,#fff8ff,#eadcf0);color:#2a1831;border:2px solid #d7a9ce;border-radius:18px;padding:18px 14px;text-align:center;margin:16px 0}.q-label{font-size:11px;font-weight:900;color:#8b477c}.question{font-size:clamp(21px,5vw,29px);font-weight:900;line-height:1.5;margin:8px 0}.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.answers .btn{min-height:54px}.answers .btn:last-child{grid-column:1/-1;background:#302442;color:white;border:1px solid #59466f}.toolbar{display:flex;gap:9px;margin-top:15px}.toolbar>*{flex:1}.result{text-align:center;padding:0;overflow:hidden;background:#4d0642;border:0;border-radius:20px}.result-stage{min-height:330px;padding:35px 12px 18px;background:radial-gradient(circle at 50% 25%,#a64d89 0,#641052 48%,#35052f 100%);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}.result-stage:before{content:"☾  ✦   ·  ✧    ✦   ·   ✧  ☾";position:absolute;inset:15px 0 auto;color:#f8c8e9;letter-spacing:12px;font-size:18px;opacity:.8}.result-icon{font-size:clamp(110px,34vw,190px);line-height:1.1;filter:drop-shadow(0 12px 12px #26001e88);position:relative}.result-card{background:#fffaf7;color:#201522;padding:18px 14px 20px}.result-card .tiny{color:#6e5d69}.result h2{color:#211523;font-size:clamp(25px,6vw,34px);margin:10px 0}.result-desc{line-height:1.7;color:#493b48;margin:8px 0 14px}.guess-photo{display:block;width:128px;height:128px;object-fit:cover;border-radius:3px;margin:12px auto 6px;background:#eee;border:1px solid #ddd}.guess-photo.hide{display:none}.link{color:#5e2c69}.result-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px;background:#39052f}.result-actions .btn{min-height:58px;border:2px solid #b87a19;border-radius:12px;font-size:20px;box-shadow:inset 0 2px 2px #fff9}.result-actions #newGame{grid-column:1/-1;font-size:15px;min-height:44px}.spinner{display:inline-block;width:15px;height:15px;border:2px solid #ffffff44;border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle;margin-inline:5px}@keyframes spin{to{transform:rotate(360deg)}}footer{text-align:center;color:#817690;font-size:11px;margin-top:22px}
-@media(max-width:450px){.app{padding:12px 10px 28px}.panel{padding:14px}.answers{grid-template-columns:1fr}.answers .btn:last-child{grid-column:auto}.categories{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>
-</head>
+:root{color-scheme:dark;--bg:#0b0916;--card:#171329;--card2:#211b39;--line:#3b3158;--gold:#f3c56c;--violet:#9a7bff;--muted:#aaa4bf;--white:#faf8ff;--green:#5bd5a1}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--white);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 50% -10%,#342354 0,#100d20 45%,#090812 100%)}
+button,input,select{font:inherit}.app{max-width:820px;margin:auto;padding:18px 15px 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:10px}.brand{font-weight:950;letter-spacing:1px;color:var(--gold);font-size:21px}.topright{display:flex;gap:8px}.select,.ghost{background:#211b3a;border:1px solid var(--line);color:white;border-radius:12px;padding:9px 11px}.hero{text-align:center;padding:30px 10px 22px}.orb{width:100px;height:100px;margin:auto auto 15px;border-radius:50%;display:grid;place-items:center;font-size:52px;background:linear-gradient(145deg,#f5d38c,#7656d8);box-shadow:0 0 48px #9a7bff55}.hero h1{font-size:clamp(32px,8vw,48px);margin:0}.sub{color:var(--muted);line-height:1.7;max-width:540px;margin:8px auto}.panel{background:linear-gradient(145deg,#1d1832,#141123);border:1px solid var(--line);border-radius:23px;padding:20px;box-shadow:0 18px 55px #0005}.btn{border:0;border-radius:14px;padding:14px 16px;font-weight:850;cursor:pointer;background:linear-gradient(100deg,#f2c66e,#e9a94e);color:#20152a}.btn.alt{background:#282142;color:#fff;border:1px solid #554777}.btn.soft{background:#211b36;color:#e8e0ff;border:1px solid #4a3c6c}.btn:disabled{opacity:.4}.actions{display:grid;gap:10px;margin-top:20px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hide{display:none!important}.muted{color:var(--muted)}.tiny{font-size:12px;line-height:1.65}.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:18px}.stat{background:#211b36;border:1px solid #392f55;border-radius:15px;padding:12px}.stat b{display:block;color:var(--gold);font-size:21px}.stat span{font-size:11px;color:var(--muted)}.sectiontitle{font-weight:900;margin:0 0 12px}.progress{height:7px;background:#302747;border-radius:20px;overflow:hidden;margin:13px 0 18px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--violet),var(--gold));transition:width .25s}.qmeta{display:flex;justify-content:space-between;color:var(--gold);font-size:12px;font-weight:800}.question{text-align:center;font-size:clamp(22px,5.3vw,31px);font-weight:900;line-height:1.5;margin:24px 0}.answers{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.answers .btn{min-height:58px}.answers .btn:nth-child(5){grid-column:1/-1}.toolbar{display:flex;gap:10px;margin-top:17px}.toolbar>*{flex:1}.chip{display:inline-block;background:#2a2144;color:#d9ccff;border-radius:30px;padding:5px 10px;font-size:11px;margin:3px}.result{text-align:center}.bigemoji{font-size:66px}.result h2{font-size:30px;color:var(--gold);margin:8px}.field{width:100%;padding:12px;border-radius:12px;background:#100d20;color:white;border:1px solid #4b3e6b;margin:6px 0 12px}.category{display:flex;gap:8px;flex-wrap:wrap}.category button{flex:1;min-width:105px}.divider{height:1px;background:#3a3151;margin:18px 0}footer{text-align:center;color:#77718d;font-size:11px;margin:22px 0 0}
+@media(max-width:480px){.panel{padding:16px}.answers{grid-template-columns:1fr}.answers .btn:nth-child(5){grid-column:auto}.grid2{grid-template-columns:1fr}.stat{padding:9px}}
+</style></head>
 <body><main class="app">
-<header class="top"><div class="brand">✦ GENIUS AI</div><div class="top-actions"><select id="lang" class="select" aria-label="Language"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select><button id="sound" class="ghost" aria-label="Sound">🔊</button></div></header>
-<section id="home" class="hero"><div class="orb">🧞</div><h1>GENIUS AI</h1><p class="sub" id="intro">فكّر في شخصية، اختار المجال، وخلي البحث المباشر والأسئلة الذكية يحاولو يعرفوها.</p>
-<div class="panel" style="text-align:right"><h3 class="section-title" id="chooseTitle">اختار المجال</h3><div class="categories" id="categories"></div><div class="actions"><button class="btn" id="start">ابدأ اللعب</button><button class="btn alt" id="refreshLibrary">تحديث مكتبة الشخصيات</button></div><p class="tiny muted" id="homeNote">المعلومات كتجي مباشرة من Wikidata أثناء اللعب، وما كايناش مكتبة شخصيات مخزنة داخل التطبيق.</p></div></section>
-<section id="game" class="panel hide"><div class="game-head"><span id="step">السؤال 1</span><span id="count">0 شخصية</span></div><div class="status" id="status" aria-live="polite"></div><div class="progress"><div class="bar" id="bar"></div></div><div class="question-card"><div class="q-label" id="qLabel">سؤال من بنك الأسئلة المحفوظ</div><div class="question" id="question">...</div></div><div class="answers" id="answers"><button class="btn" data-answer="yes">نعم</button><button class="btn" data-answer="no">لا</button><button class="btn" data-answer="unknown">ما عارفش</button></div><div class="toolbar"><button class="btn alt" id="back">رجوع</button><button class="btn alt" id="end">إنهاء الجولة</button></div></section>
-<section id="result" class="panel result hide"><div class="result-stage"><div class="result-icon" aria-hidden="true">🧞</div></div><div class="result-card"><div class="tiny" id="resultLabel">أنا أفكر بـ</div><img id="guessImage" class="guess-photo hide" alt=""><h2 id="guess"></h2><p class="result-desc" id="description"></p><p class="tiny" id="source"></p></div><div class="result-actions"><button class="btn" id="correct">نعم</button><button class="btn" id="wrong">لا</button><button class="btn alt" id="newGame">لعبة جديدة</button></div></section>
-<footer>GENIUS AI · Local Question Bank Edition</footer></main>
-<script>
-const $=id=>document.getElementById(id);
-const I18N={
-ar:{intro:"فكّر في شخصية، اختار المجال، وجاوب على الأسئلة المحفوظة حتى نحاولو نعرفوها.",choose:"اختار المجال",start:"ابدأ البحث والتخمين",homeNote:"الأسئلة مخزنة داخل اللعبة. الشخصيات ومعلوماتها كتتحفظ فالجهاز من أول بحث، ومن بعد تقدر تلعب بها بلا إنترنت.",refresh:"تحديث مكتبة الشخصيات",cached:"كنستعمل مكتبة الشخصيات المحفوظة محلياً.",saved:"تحفظات مكتبة الشخصيات فهاد الجهاز.",refreshing:"كنحدّث مكتبة الشخصيات من الإنترنت...",cacheCount:"شخصية محفوظة",categories:["الكل","الأنمي","كرة القدم","الرياضة","الممثلون","الموسيقى","الألعاب","التاريخ"],q:"سؤال من بنك الأسئلة المحفوظ",yes:"نعم",no:"لا",unknown:"ما عارفش",back:"رجوع",end:"إنهاء الجولة",loading:"كنقلب مباشرة فالإنترنت على الشخصيات...",noResults:"ما لقيتش نتائج كافية. جرّب مجال آخر أو عاود البحث.",guess:"أنا أفكر بـ",correct:"ممتاز! لقيتها.",wrong:"حيدنا هاد التخمين. غادي نجرب اللي من بعد.",new:"لعبة جديدة",question:"السؤال",people:"شخصية",final:"واش هادي هي الشخصية اللي فكرتي فيها؟",source:"المصدر: Wikidata",unknownFeature:"ما عارفش",err:"تعذر الاتصال بالبحث. تأكد من الإنترنت وحاول مرة أخرى.",searching:"كنحلل المعلومات ونختار سؤال مناسب...",done:"ما بقاوش أسئلة موثوقة كافية. هادي أقرب نتيجة."},
-fr:{intro:"Pense à un personnage, choisis une catégorie et réponds aux questions enregistrées pour le faire deviner.",choose:"Choisis une catégorie",start:"Rechercher et jouer",homeNote:"Les questions sont stockées dans le jeu. Les personnages et leurs faits sont enregistrés sur cet appareil après la première recherche.",refresh:"Mettre à jour la bibliothèque",cached:"Utilisation de la bibliothèque locale.",saved:"Bibliothèque enregistrée sur cet appareil.",refreshing:"Mise à jour de la bibliothèque...",cacheCount:"personnages enregistrés",categories:["Tous","Anime","Football","Sport","Acteurs","Musique","Jeux vidéo","Histoire"],q:"Question de la banque intégrée",yes:"Oui",no:"Non",unknown:"Je ne sais pas",back:"Retour",end:"Terminer",loading:"Recherche des personnages sur Internet...",noResults:"Pas assez de résultats. Essaie une autre catégorie.",guess:"Je pense à",correct:"Super, trouvé !",wrong:"Je retire cette proposition et continue.",new:"Nouvelle partie",question:"Question",people:"personnages",final:"Est-ce le personnage auquel tu pensais ?",source:"Source : Wikidata",unknownFeature:"Je ne sais pas",err:"Recherche impossible. Vérifie ta connexion.",searching:"Analyse des informations et choix d'une question...",done:"Il ne reste plus assez de questions fiables. Voici le résultat le plus proche."},
-en:{intro:"Think of a character, choose a category, and answer the built-in questions to help the game guess.",choose:"Choose a category",start:"Search and play",homeNote:"Questions are stored in the game. Characters and facts are saved on this device after the first online search.",refresh:"Update character library",cached:"Using your saved character library.",saved:"Character library saved on this device.",refreshing:"Updating character library online...",cacheCount:"saved characters",categories:["All","Anime","Football","Sports","Actors","Music","Video games","History"],q:"Question from the built-in bank",yes:"Yes",no:"No",unknown:"I don't know",back:"Back",end:"End round",loading:"Searching the web for characters...",noResults:"Not enough results. Try another category.",guess:"I am thinking of",correct:"Great, found it!",wrong:"I'll remove that guess and try the next one.",new:"New game",question:"Question",people:"characters",final:"Is this the character you were thinking of?",source:"Source: Wikidata",unknownFeature:"I don't know",err:"Search failed. Check your internet connection.",searching:"Analysing facts and choosing a useful question...",done:"There are no more reliable questions. Here is the closest match."}
+<header class="top"><div class="brand">✦ GENIUS AI</div><div class="topright"><select id="lang" class="select" aria-label="Language"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select><button id="sound" class="ghost" title="Sound">🔊</button></div></header>
+<section id="home" class="hero">
+<div class="orb">🧞</div><h1>GENIUS AI</h1><p class="sub" id="intro">فكّر في أي شخصية، وجاوب على الأسئلة… وغادي نحاول نعرف شكون هي!</p>
+<div class="panel" style="text-align:right">
+<div class="category" id="categories"></div>
+<div class="actions"><button class="btn" id="start">ابدأ اللعب</button><div class="grid2"><button class="btn alt" id="learn">كيفاش كتخدم؟</button><button class="btn alt" id="add">اقترح شخصية</button></div></div>
+<div class="statrow"><div class="stat"><b id="played">0</b><span id="playedLabel">جولات</span></div><div class="stat"><b id="wins">0</b><span id="winsLabel">تخمينات صحيحة</span></div><div class="stat"><b id="total">0</b><span id="totalLabel">شخصية فالمكتبة</span></div></div>
+</div><p class="tiny muted" id="notice">اللعبة كتخدم دابا بقاعدة بيانات أولية على جهازك. الاتصال السحابي يحتاج إعداد خادم خاص.</p>
+</section>
+<section id="game" class="panel hide">
+<div class="qmeta"><span id="qnum"></span><span id="remaining"></span></div><div class="progress"><div class="bar" id="bar"></div></div>
+<div class="question" id="question"></div><div class="answers" id="answers"></div>
+<div class="toolbar"><button class="btn alt" id="back">رجوع</button><button class="btn alt" id="restart">إنهاء الجولة</button></div>
+</section>
+<section id="result" class="panel result hide"><div class="bigemoji" id="resultEmoji">🔮</div><div class="chip" id="confidence"></div><h2 id="guess"></h2><p class="muted" id="resultText"></p>
+<div class="actions"><button class="btn" id="yes">صحيح!</button><button class="btn alt" id="no">لا، حاول مرة أخرى</button><button class="btn soft" id="again">جولة جديدة</button></div></section>
+<section id="addpanel" class="panel hide"><h2 class="sectiontitle" id="addTitle">اقترح شخصية جديدة</h2><p class="tiny muted" id="addDesc">اقتراحك كيتحفظ محلياً فهاد النسخة، وما كيتنشرش تلقائياً.</p><label id="nameLabel">اسم الشخصية</label><input id="charName" class="field" maxlength="60" placeholder="مثلاً: شخصية أنمي"><label id="kindLabel">الفئة</label><select id="charKind" class="field"><option value="anime">أنمي</option><option value="movie">أفلام ومسلسلات</option><option value="sport">رياضة</option><option value="game">ألعاب</option><option value="other">أخرى</option></select><button class="btn" id="saveSuggestion">حفظ الاقتراح</button><button class="btn alt" id="cancelAdd" style="margin-top:8px;width:100%">رجوع</button><p id="suggestMsg" class="tiny muted"></p></section>
+<footer>GENIUS AI · v2.0 · Prototype</footer></main>
+<script src="config.js"></script><script>
+const API_BASE=(window.GENIUS_CONFIG&&window.GENIUS_CONFIG.API_BASE_URL)||"";
+const T={
+ar:{intro:"فكّر في أي شخصية، وجاوب على الأسئلة… وغادي نحاول نعرف شكون هي!",start:"ابدأ اللعب",learn:"كيفاش كتخدم؟",add:"اقترح شخصية",played:"جولات",wins:"تخمينات صحيحة",total:"شخصية فالمكتبة",notice:"اللعبة كتخدم دابا بقاعدة بيانات أولية على جهازك. الاتصال السحابي يحتاج إعداد خادم خاص.",q:"السؤال",left:"شخصيات محتملة",back:"رجوع",end:"إنهاء الجولة",yes:"نعم",probably:"غالباً",no:"لا",unlikely:"غالباً لا",unknown:"ما عارفش",correct:"صحيح!",wrong:"لا، حاول مرة أخرى",again:"جولة جديدة",none:"ما قدرتش نحدد الشخصية بثقة. تقدر تقترحها علينا!",confidence:"تطابق تقريبي",addTitle:"اقترح شخصية جديدة",addDesc:"اقتراحك كيتحفظ محلياً فهاد النسخة، وما كيتنشرش تلقائياً.",nameLabel:"اسم الشخصية",kindLabel:"الفئة",save:"حفظ الاقتراح",cancel:"رجوع",saved:"تسجل الاقتراح فهاد الجهاز. شكراً!",how:"فكّر في شخصية وجاوب على الأسئلة بخمسة اختيارات. المحرك كيقارن إجاباتك بصفات الشخصيات وكيختار السؤال اللي يفرّق بينها أكثر.",cats:["الكل","أنمي","أفلام","رياضة","ألعاب"],names:{anime:"أنمي",movie:"أفلام ومسلسلات",sport:"رياضة",game:"ألعاب",other:"أخرى"}},
+fr:{intro:"Pense à un personnage et réponds aux questions. Je vais essayer de le deviner !",start:"Jouer",learn:"Comment jouer ?",add:"Proposer un personnage",played:"Parties",wins:"Bonnes réponses",total:"Personnages",notice:"Cette version utilise une base locale. Le cloud nécessite un serveur configuré.",q:"Question",left:"Personnages possibles",back:"Retour",end:"Terminer",yes:"Oui",probably:"Probablement",no:"Non",unlikely:"Peu probable",unknown:"Je ne sais pas",correct:"Exact !",wrong:"Non, réessaie",again:"Nouvelle partie",none:"Je n'ai pas trouvé avec confiance. Tu peux proposer ce personnage !",confidence:"Correspondance estimée",addTitle:"Proposer un personnage",addDesc:"La proposition est enregistrée sur cet appareil uniquement.",nameLabel:"Nom du personnage",kindLabel:"Catégorie",save:"Enregistrer",cancel:"Retour",saved:"Proposition enregistrée. Merci !",how:"Pense à un personnage et réponds aux questions. Le moteur choisit les questions qui séparent le mieux les candidats.",cats:["Tous","Anime","Films","Sport","Jeux"],names:{anime:"Anime",movie:"Films et séries",sport:"Sport",game:"Jeux",other:"Autre"}},
+en:{intro:"Think of any character and answer the questions. I'll try to guess who it is!",start:"Start game",learn:"How to play",add:"Suggest a character",played:"Games",wins:"Correct guesses",total:"Characters",notice:"This version uses a local starter database. Cloud sync requires a configured server.",q:"Question",left:"Possible characters",back:"Back",end:"End round",yes:"Yes",probably:"Probably",no:"No",unlikely:"Probably not",unknown:"Don't know",correct:"Correct!",wrong:"No, try again",again:"New game",none:"I couldn't identify the character confidently. You can suggest it!",confidence:"Estimated match",addTitle:"Suggest a character",addDesc:"Your suggestion is stored on this device only in this version.",nameLabel:"Character name",kindLabel:"Category",save:"Save suggestion",cancel:"Back",saved:"Suggestion saved on this device. Thanks!",how:"Think of a character and answer the questions. The engine chooses questions that best separate the remaining candidates.",cats:["All","Anime","Movies","Sports","Games"],names:{anime:"Anime",movie:"Movies & TV",sport:"Sports",game:"Games",other:"Other"}}
 };
-const categories=["all","anime","football","sport","actor","music","game","history"];
-const terms={anime:"anime character",football:"association football player",sport:"athlete",actor:"film actor",music:"singer",game:"video game character",history:"historical figure"};
-// بنك ثابت من 1000 قالب سؤال بثلاث لغات (100 لكل خاصية رئيسية و50 للجائزة/العمل).
-const Q_OPEN={
- ar:"هل صحيح أن|هل من المعروف أن|هل يمكن تأكيد أن|واش فعلاً|واش المعلومة الصحيحة هي أن|هل سبق وسمعت أن|واش كتعرف أن|هل ينطبق على الشخصية أن|هل عندك معلومة أن|هل الأمر هو أن".split("|"),
- fr:"Est-il vrai que|Sait-on que|Peut-on confirmer que|Est-ce exact que|As-tu entendu que|Est-il établi que|Peux-tu confirmer que|Cette information est-elle vraie :|Est-ce bien le cas que|Faut-il retenir que".split("|"),
- en:"Is it true that|Is it well known that|Can it be confirmed that|Is it correct that|Have you heard that|Is it established that|Can you confirm that|Is the following true:|Is it actually the case that|Should we consider it true that".split("|")
-};
-const Q_RAW={
- P106:["مهنة هذه الشخصية هي {v}|هذه الشخصية تعمل في مجال {v}|هذه الشخصية معروفة بصفتها {v}|النشاط المهني لهذه الشخصية هو {v}|تُصنَّف هذه الشخصية ضمن أصحاب مهنة {v}|من أدوار هذه الشخصية العمل كـ {v}|هذه الشخصية تمارس مهنة {v}|الصفة المهنية المرتبطة بها هي {v}|يُعرف هذا الشخص بعمله كـ {v}|مجال عمل الشخصية هو {v}","le métier de cette personne est {v}|cette personne travaille dans le domaine de {v}|cette personne est connue comme {v}|son activité professionnelle est {v}|cette personne exerce le métier de {v}|elle est répertoriée comme {v}|son rôle professionnel est {v}|cette personne pratique le métier de {v}|elle est reconnue comme {v}|son domaine de travail est {v}","this person's occupation is {v}|this person works in the field of {v}|this person is known as a {v}|this person's profession is {v}|this person is classified as a {v}|one of this person's roles is {v}|this person practices as a {v}|this person's career is in {v}|this person is recognized as a {v}|this person's line of work is {v}"],
- P27:["جنسية هذه الشخصية هي {v}|هذه الشخصية تحمل جنسية {v}|هذه الشخصية تنتمي إلى جنسية {v}|بلد المواطنة ديالها هو {v}|هذه الشخصية مواطن أو مواطنة في {v}|هذه الشخصية معروفة بجنسيتها {v}|الانتماء الوطني لها هو {v}|هذه الشخصية تملك جنسية {v}|الجنسية المسجلة لها هي {v}|هذه الشخصية مرتبطة وطنياً بـ {v}","la nationalité de cette personne est {v}|cette personne possède la nationalité {v}|cette personne est de nationalité {v}|son pays de citoyenneté est {v}|cette personne est citoyenne de {v}|elle est connue pour sa nationalité {v}|son appartenance nationale est {v}|cette personne a la citoyenneté de {v}|la nationalité indiquée est {v}|cette personne est rattachée au pays {v}","this person's nationality is {v}|this person holds {v} nationality|this person is a national of {v}|this person's country of citizenship is {v}|this person is a citizen of {v}|this person is known for being {v}|this person's national affiliation is {v}|this person has citizenship in {v}|the recorded nationality is {v}|this person is nationally associated with {v}"],
- P19:["مكان ازدياد هذه الشخصية هو {v}|هذه الشخصية تزادت في {v}|مسقط رأسها هو {v}|المدينة التي وُلدت فيها هي {v}|هذه الشخصية من مواليد {v}|مكان الولادة المسجل لها هو {v}|هذه الشخصية رأت النور لأول مرة في {v}|مكان الميلاد المرتبط بها هو {v}|هذه الشخصية وُلدت بمدينة {v}|بلدة الميلاد ديالها هي {v}","le lieu de naissance de cette personne est {v}|cette personne est née à {v}|son lieu natal est {v}|la ville où elle est née est {v}|cette personne est née à {v}|son lieu de naissance enregistré est {v}|cette personne a vu le jour à {v}|son lieu natal officiel est {v}|cette personne est née dans la ville de {v}|son lieu de naissance associé est {v}","this person's place of birth is {v}|this person was born in {v}|this person's birthplace is {v}|the city where this person was born is {v}|this person is a native of {v} by birth|the recorded birthplace is {v}|this person first came into the world in {v}|this person's listed birth location is {v}|this person was born in the city of {v}|the birthplace associated with this person is {v}"],
- P54:["هذا اللاعب لعب لفريق {v}|هذه الشخصية الرياضية مثّلت نادي {v}|سبق لها أن لعبت مع {v}|من الفرق التي لعب لها هذا اللاعب {v}|هذا اللاعب ارتبط مساره بفريق {v}|هذه الشخصية حملت قميص فريق {v}|هذا اللاعب دافع عن ألوان {v}|الفريق المرتبط بمسيرته هو {v}|هذه الشخصية شاركت مع فريق {v}|من الأندية التي مثّلها هذا اللاعب {v}","ce joueur a joué pour l'équipe {v}|cette personnalité a représenté le club {v}|cette personne a déjà joué avec {v}|l'une des équipes de ce joueur est {v}|ce joueur a été lié au club {v}|cette personne a porté le maillot de {v}|ce joueur a défendu les couleurs de {v}|l'équipe associée à sa carrière est {v}|cette personne a évolué avec {v}|ce joueur a représenté le club {v}","this player played for {v}|this sports figure represented the club {v}|this person has played with {v}|one of this player's teams was {v}|this player's career was associated with {v}|this person wore the shirt of {v}|this player represented {v}|the team linked to this career is {v}|this person competed for {v}|this player represented the club {v}"],
- P413:["المركز الرياضي لهذه الشخصية هو {v}|هذا اللاعب يلعب في مركز {v}|الموقع الذي يشغله هو {v}|الدور داخل الملعب المرتبط به هو {v}|هذه الشخصية معروفة باللعب في مركز {v}|المركز المسجل لهذا اللاعب هو {v}|هذا اللاعب يشغل مركز {v}|المهمة الرياضية ديالو هي {v}|المركز الذي ارتبط بمسيرته هو {v}|هذه الشخصية تلعب عادةً في مركز {v}","le poste sportif de cette personne est {v}|ce joueur évolue au poste de {v}|la position occupée est {v}|son rôle sur le terrain est {v}|cette personne joue au poste de {v}|le poste indiqué pour ce joueur est {v}|ce joueur occupe la position de {v}|son rôle sportif est {v}|le poste associé à sa carrière est {v}|cette personne joue au poste de {v}","this person's sports position is {v}|this player plays as a {v}|the position held by this player is {v}|this player's role on the field is {v}|this person is known for playing as a {v}|the listed position is {v}|this player occupies the {v} position|this player's sporting role is {v}|the position associated with this career is {v}|this person usually plays as a {v}"],
- P1344:["هذه الشخصية شاركت في {v}|من المنافسات التي شاركت فيها {v}|سبق لها أن نافست في {v}|هذه الشخصية كانت مشاركة في حدث {v}|الحدث المرتبط بمشاركاتها هو {v}|هذه الشخصية خاضت منافسة {v}|من الأحداث التي ظهر فيها اسمها {v}|هذه الشخصية دخلت غمار {v}|سجلها يتضمن المشاركة في {v}|هذه الشخصية كانت ضمن المشاركين في {v}","cette personne a participé à {v}|une compétition à laquelle elle a pris part est {v}|cette personne a déjà concouru à {v}|elle a participé à l'événement {v}|l'événement lié à ses participations est {v}|cette personne a disputé {v}|son nom apparaît parmi les participants de {v}|cette personne a pris part à {v}|son parcours comprend une participation à {v}|cette personne faisait partie des participants à {v}","this person took part in {v}|one event this person participated in was {v}|this person has competed in {v}|this person participated in the event {v}|the event linked to this person's appearances is {v}|this person took part in the competition {v}|this person's name appears among participants in {v}|this person competed at {v}|this person's record includes participation in {v}|this person was among the participants in {v}"],
- P136:["النوع الفني المرتبط بهذه الشخصية هو {v}|هذه الشخصية معروفة في صنف {v}|الأسلوب الذي ترتبط به هو {v}|أعمال هذه الشخصية تنتمي إلى نوع {v}|التصنيف الفني لها هو {v}|هذه الشخصية مرتبطة فنياً بـ {v}|اللون الفني الذي تقدمه هو {v}|من الأنواع المرتبطة بإبداعها {v}|هذه الشخصية تنشط ضمن مجال {v}|النوع الإبداعي المرتبط بها هو {v}","le genre artistique associé à cette personne est {v}|cette personne est connue dans le genre {v}|le style auquel elle est liée est {v}|ses œuvres appartiennent au genre {v}|sa catégorie artistique est {v}|cette personne est associée à {v}|son univers artistique relève de {v}|un genre lié à son travail est {v}|cette personne évolue dans le domaine {v}|son genre créatif est {v}","the artistic genre associated with this person is {v}|this person is known in the {v} genre|the style linked to this person is {v}|this person's works belong to the {v} genre|this person's artistic category is {v}|this person is artistically associated with {v}|this person's creative style falls under {v}|one genre linked to this person's work is {v}|this person works in the field of {v}|this person's creative genre is {v}"],
- P463:["هذه الشخصية عضو في {v}|هذه الشخصية تنتمي إلى منظمة {v}|من الهيئات المرتبطة بها {v}|هذه الشخصية تحمل عضوية {v}|المنظمة التي تنتمي إليها هي {v}|هذه الشخصية جزء من مجموعة {v}|هذه الشخصية عضو في هيئة {v}|من انتماءاتها المؤسسية {v}|هذه الشخصية مرتبطة تنظيمياً بـ {v}|عضوية هذه الشخصية تشمل {v}","cette personne est membre de {v}|cette personne appartient à l'organisation {v}|une organisation liée à cette personne est {v}|cette personne détient une adhésion à {v}|l'organisation dont elle est membre est {v}|cette personne fait partie du groupe {v}|cette personne appartient à l'organisme {v}|une affiliation institutionnelle est {v}|cette personne est affiliée à {v}|son appartenance comprend {v}","this person is a member of {v}|this person belongs to the organization {v}|one organization linked to this person is {v}|this person holds membership in {v}|the organization this person belongs to is {v}|this person is part of the group {v}|this person is affiliated with {v}|one institutional affiliation is {v}|this person has an organizational link to {v}|this person's memberships include {v}"],
- P69:["هذه الشخصية درست في {v}|المؤسسة التعليمية التي درست فيها هي {v}|هذه الشخصية تلقت تعليمها في {v}|من المدارس أو الجامعات المرتبطة بدراستها {v}|هذه الشخصية تابعت دراستها في {v}|مكان التكوين الدراسي لها هو {v}|هذه الشخصية كانت تلميذة أو طالباً في {v}|المؤسسة التي تلقت فيها تعليمها هي {v}|مسارها الدراسي يشمل {v}|هذه الشخصية ارتادت مؤسسة {v}","cette personne a étudié à {v}|l'établissement où elle a étudié est {v}|cette personne a suivi sa formation à {v}|une école ou université fréquentée est {v}|cette personne a poursuivi ses études à {v}|son établissement d'enseignement est {v}|cette personne a été élève ou étudiante à {v}|l'institution où elle a étudié est {v}|son parcours scolaire comprend {v}|cette personne a fréquenté {v}","this person studied at {v}|the educational institution attended is {v}|this person received education at {v}|one school or university attended was {v}|this person continued their studies at {v}|this person's educational institution is {v}|this person was a student at {v}|the institution where this person studied is {v}|this person's education includes {v}|this person attended {v}"],
- P166:["هذه الشخصية حصلت على جائزة {v}|من الجوائز التي نالتها هذه الشخصية {v}|سبق أن فازت هذه الشخصية بـ {v}|الجائزة التي حصلت عليها هي {v}|هذه الشخصية تُوّجت بجائزة {v}","cette personne a reçu le prix {v}|l'un des prix obtenus est {v}|cette personne a remporté {v}|le prix reçu par cette personne est {v}|cette personne a été récompensée par {v}","this person received the award {v}|one award won by this person is {v}|this person has won {v}|the award received by this person is {v}|this person was honored with {v}"],
- P800:["من الأعمال المعروفة التي أبدعتها هذه الشخصية {v}|هذه الشخصية صاحبة العمل {v}|من أشهر إبداعات هذه الشخصية {v}|العمل المرتبط بإبداعها هو {v}|هذه الشخصية أنجزت أو ابتكرت العمل {v}","l'une des œuvres notables créées est {v}|cette personne est à l'origine de l'œuvre {v}|l'une de ses créations connues est {v}|l'œuvre associée à cette personne est {v}|cette personne a créé l'œuvre {v}","one notable work created by this person is {v}|this person created the work {v}|one of this person's well-known creations is {v}|the work associated with this person is {v}|this person is known for creating {v}"]
-};
-const QUESTION_BANK={};let questionTemplateCount=0;
-for(const [prop,raw] of Object.entries(Q_RAW)){
- const clauses={ar:raw[0].split("|"),fr:raw[1].split("|"),en:raw[2].split("|")},list=[];
- Q_OPEN.ar.forEach((_,i)=>clauses.ar.forEach((__,j)=>list.push({
-  id:prop+"-"+i+"-"+j,
-  ar:Q_OPEN.ar[i]+" "+clauses.ar[j]+"؟",
-  fr:Q_OPEN.fr[i]+" "+clauses.fr[j]+" ?",
-  en:Q_OPEN.en[i]+" "+clauses.en[j]+"?"
- })));
- QUESTION_BANK[prop]=list;questionTemplateCount+=list.length;
-}
-function pickQuestionTemplate(prop){
- const bank=QUESTION_BANK[prop]||[],unused=bank.filter(q=>!usedQuestionTemplates.has(q.id));
- const choices=unused.length?unused:bank;
- return choices.length?choices[Math.floor(Math.random()*choices.length)]:null;
-}
-
-let lang="ar",selected="all",people=[],questions=[],asked=[],history=[],current=null,answerLog=[],excludedIds=new Set(),scores={},lateSearchDone=false,lateSearchBusy=false,usedQuestionTemplates=new Set();
-const t=()=>I18N[lang];
-function show(id){["home","game","result"].forEach(x=>$(x).classList.toggle("hide",x!==id))}
-function label(e){return e?.labels?.[lang]?.value||e?.labels?.en?.value||e?.labels?.ar?.value||""}
-function claimIds(claims,p){return (claims[p]||[]).map(c=>c.mainsnak?.datavalue?.value?.id).filter(Boolean)}
-function unique(a){return [...new Set(a)]}
-const LIBRARY_KEY="genius-ai-character-library-v1";
-function readLibrary(){try{return JSON.parse(localStorage.getItem(LIBRARY_KEY)||"{}")}catch(e){return {}}}
-function loadSavedPeople(category){const db=readLibrary(),entry=db[category];return entry&&Array.isArray(entry.people)?entry.people.filter(p=>p&&p.id&&p.name&&Array.isArray(p.features)&&p.features.length):[]}
-function savePeople(category,list){try{const db=readLibrary();db[category]={savedAt:Date.now(),people:list};localStorage.setItem(LIBRARY_KEY,JSON.stringify(db));return true}catch(e){console.warn("Could not save character library",e);return false}}
-function showLibraryCount(){const db=readLibrary(),n=Object.values(db).reduce((sum,x)=>sum+(Array.isArray(x.people)?x.people.length:0),0);$("homeNote").textContent=t().homeNote+" · "+n+" "+t().cacheCount;}
-function buildCategories(){const box=$("categories");box.innerHTML="";t().categories.forEach((name,i)=>{const b=document.createElement("button");b.className="cat"+(categories[i]===selected?" active":"");b.textContent=name;b.onclick=()=>{selected=categories[i];buildCategories()};box.appendChild(b)})}
-function setLanguage(){const x=t();document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";$("intro").textContent=x.intro;$("chooseTitle").textContent=x.choose;$("start").textContent=x.start;$("refreshLibrary").textContent=x.refresh;$("homeNote").textContent=x.homeNote;$("back").textContent=x.back;$("end").textContent=x.end;$("resultLabel").textContent=x.guess;$("correct").textContent=x.correct;$("wrong").textContent=x.wrong;$("newGame").textContent=x.new;buildCategories();if(current)renderQuestion();else showLibraryCount()}
-async function api(url){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),12000);try{const r=await fetch(url,{headers:{Accept:"application/json"},signal:controller.signal});if(!r.ok)throw new Error("HTTP "+r.status);return await r.json()}finally{clearTimeout(timer)}}
-async function liveSearch(){
- const queryMap={all:["football player","anime character","film actor","singer","athlete","video game character","historical figure","basketball player"],anime:["anime character","manga character"],football:["association football player","footballer"],sport:["athlete","Olympic athlete"],actor:["film actor","television actor"],music:["singer","musician"],game:["video game character","video game protagonist"],history:["historical figure","politician","scientist"]};
- const queries=queryMap[selected]||["notable person"];
- const results=await Promise.allSettled(queries.map(term=>api("https://www.wikidata.org/w/api.php?action=wbsearchentities&search="+encodeURIComponent(term)+"&language="+(lang==="ar"?"ar":"en")+"&uselang="+lang+"&type=item&limit=50&format=json&origin=*")));
- const ordered=[];for(let i=0;i<30;i++){for(const result of results){const id=result.status==="fulfilled"?result.value.search?.[i]?.id:null;if(id&&!ordered.includes(id))ordered.push(id);}}
- const ids=ordered.slice(0,100);if(!ids.length)throw new Error("No search results");
- const entities={};
- for(let i=0;i<ids.length;i+=20){
-  const part=ids.slice(i,i+20);
-  try{const detail=await api("https://www.wikidata.org/w/api.php?action=wbgetentities&ids="+part.join("%7C")+"&props=labels|descriptions|claims&languages=ar|en|fr&format=json&origin=*");Object.assign(entities,detail.entities||{});}catch(e){}
- }
- const wanted=new Set(["P106","P27","P19","P54","P413","P1344","P136","P463","P69","P166","P800"]);
- const raw=Object.values(entities).filter(e=>e.labels&&(e.labels.en||e.labels.ar||e.labels.fr)&&!(/adult film|pornographic|porn actor|sex industry/i.test((e.descriptions?.en?.value||""))));
- const idsToLabel=[];
- const rows=raw.map(e=>{const imageFile=e.claims?.P18?.[0]?.mainsnak?.datavalue?.value;const image=imageFile?("https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(imageFile.replace(/ /g,"_"))+"?width=480"):"";const features=[];for(const p of wanted){for(const id of claimIds(e.claims||{},p)){features.push(p+":"+id);idsToLabel.push(id);}}return {id:e.id,name:label(e),description:e.descriptions?.[lang]?.value||e.descriptions?.en?.value||e.descriptions?.ar?.value||"",features:unique(features),image,url:"https://www.wikidata.org/wiki/"+e.id};});
- const featureIds=unique(idsToLabel).slice(0,350),labels={};
- for(let i=0;i<featureIds.length;i+=40){const part=featureIds.slice(i,i+40);try{const result=await api("https://www.wikidata.org/w/api.php?action=wbgetentities&ids="+part.join("%7C")+"&props=labels&languages=ar|en|fr&format=json&origin=*");for(const [id,e] of Object.entries(result.entities||{}))labels[id]=label(e);}catch(e){}}
- rows.forEach(person=>{person.features=person.features.filter(f=>labels[f.split(":")[1]]).map(f=>({key:f,askKey:f.split(":")[0]+":"+labels[f.split(":")[1]].trim().toLowerCase(),prop:f.split(":")[0],value:labels[f.split(":")[1]]}));});
- const seenNames=new Set();const filtered=rows.filter(p=>{const name=p.name.trim().toLowerCase().replaceAll("ـ","").replaceAll(" ","");if(!name||seenNames.has(name)||!p.features.length)return false;seenNames.add(name);return true;});
- if(!filtered.length)throw new Error("No usable character facts");
- return filtered;
-}
-function makeQuestion(){
- const available=new Map();
- people.forEach(p=>p.features.forEach(f=>{if(!available.has(f.askKey))available.set(f.askKey,{feature:f,yes:0});available.get(f.askKey).yes++;}));
- const total=people.length,opts=[];
- for(const [key,item] of available){
-  if(asked.includes(key))continue;
-  const value=item.feature.value.trim();
-  if(value.length<2||value.length>55||/^(human|person|male|female|entity|unknown)$/i.test(value))continue;
-  const ratio=item.yes/total;if(ratio<.08||ratio>.92)continue;
-  const entropy=-(ratio*Math.log2(ratio)+(1-ratio)*Math.log2(1-ratio));
-  const weight=item.feature.prop==="P106"||item.feature.prop==="P27"?1.25:1;
-  opts.push({key,feature:item.feature,score:entropy*weight});
- }
- opts.sort((a,b)=>b.score-a.score);const chosen=opts[0]||null;if(chosen)chosen.template=pickQuestionTemplate(chosen.feature.prop);return chosen;
-}
-function questionText(f,template){const q=template||pickQuestionTemplate(f.prop);return (q?.[lang]||q?.en||"Is this information true?").replaceAll("{v}",f.value);}
-function speak(text){try{if(!("speechSynthesis"in window)||!text)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang==="ar"?"ar-MA":lang==="fr"?"fr-FR":"en-US";u.rate=.94;speechSynthesis.speak(u)}catch(e){}}
-async function enrichNearGuess(){
- const extra=new Set(["P136","P463","P69","P166","P800"]);
- const ids=people.map(p=>p.id).filter(Boolean);
- if(!ids.length)return;
- const data=await api("https://www.wikidata.org/w/api.php?action=wbgetentities&ids="+ids.join("%7C")+"&props=claims&format=json&origin=*");
- const entities=data.entities||{},found=[];
- for(const person of people){
-  const claims=entities[person.id]?.claims||{};
-  for(const prop of extra){
-   for(const id of claimIds(claims,prop))found.push({person,prop,id,key:prop+":"+id});
-  }
- }
- const labelIds=unique(found.map(x=>x.id)).slice(0,200),labels={};
- for(let i=0;i<labelIds.length;i+=50){
-  const part=labelIds.slice(i,i+50);
-  const result=await api("https://www.wikidata.org/w/api.php?action=wbgetentities&ids="+part.join("%7C")+"&props=labels&languages=ar|en|fr&format=json&origin=*");
-  for(const [id,e] of Object.entries(result.entities||{}))labels[id]=label(e);
- }
- for(const item of found){
-  const value=labels[item.id];if(!value)continue;
-  const feature={key:item.key,askKey:item.prop+":"+value.trim().toLowerCase(),prop:item.prop,value};
-  if(!item.person.features.some(x=>x.key===feature.key))item.person.features.push(feature);
- }
-}
-function renderQuestion(){
- if(!people.length){finish();return}
- // All questions and character facts are read from the saved local library. No network calls during a round.
- if(!current)current=makeQuestion();
- if(asked.length>=40){finish();return}if(!current){$("status").textContent=people.length===1?(lang==="ar"?"البحث لقى شخصية واحدة فقط، وما غاديش نخمن بلا ما تجاوب. جرّب مجالاً آخر باش نلقى احتمالات أكثر.":"Only one candidate was found. I will not guess without your answers. Try another category."):(lang==="ar"?"ما لقيتش معلومة موثوقة كافية باش نطرح سؤال آخر. جرّب مجالاً آخر أو أعد البحث.":"Not enough reliable facts for another question. Try another category."); $("answers").classList.add("hide"); return} $("answers").classList.remove("hide");
- $("step").textContent=t().question+" "+(asked.length+1);$("count").textContent=people.length+" "+t().people;$("question").textContent=questionText(current.feature,current.template);$("qLabel").textContent=t().q;$("bar").style.width=Math.min(100,asked.length/40*100)+"%";$("status").textContent=people.length+" "+t().people+" · "+t().searching;if(speech)speak(questionText(current.feature,current.template));
-}
-function finish(){
- const ranked=people.filter(p=>!excludedIds.has(p.id)).slice().sort((a,b)=>(scores[b.id]||0)-(scores[a.id]||0)||b.features.length-a.features.length);
- if(!ranked.length){show("home");$("homeNote").textContent=t().noResults;return}
- const p=ranked[0];$("guess").textContent=p.name;$("description").textContent=p.description||t().final;
- const photo=$("guessImage");
- if(p.image){photo.src=p.image;photo.alt=p.name;photo.classList.remove("hide");photo.onerror=()=>photo.classList.add("hide")}
- else{photo.removeAttribute("src");photo.alt="";photo.classList.add("hide")}
- $("source").innerHTML='<a class="link" href="'+p.url+'" target="_blank" rel="noopener">'+t().source+'</a>';show("result");
-}
-function answer(value){
- if(!current)return;
- history.push({people:people.slice(),asked:asked.slice(),current:current,scores:{...scores},usedTemplates:[...usedQuestionTemplates]});
- const key=current.key,prop=current.feature.prop;asked.push(key);if(current.template)usedQuestionTemplates.add(current.template.id);
- if(value!=="unknown"){
-  // Wikidata absence is NOT a "no". Only compare candidates with an explicitly known value for this property.
-  const known=people.filter(p=>p.features.some(f=>f.prop===prop));
-  const matching=known.filter(p=>p.features.some(f=>f.askKey===key));
-  known.forEach(p=>{const hasFact=p.features.some(f=>f.askKey===key);scores[p.id]=(scores[p.id]||0)+(hasFact===(value==="yes")?3:-3);});
-  const next=value==="yes"?matching:known.filter(p=>!p.features.some(f=>f.askKey===key));
-  // If Wikidata does not contain enough evidence, preserve the current candidates rather than deleting them.
-  if(next.length)people=next;
- }
- current=null;renderQuestion();
-}
-async function start(){
- show("game");$("status").textContent=t().cached;$("start").disabled=true;people=[];asked=[];history=[];current=null;excludedIds=new Set();scores={};lateSearchDone=true;lateSearchBusy=false;usedQuestionTemplates=new Set();
- try{people=loadSavedPeople(selected);if(people.length<4){$("status").innerHTML='<span class="spinner"></span>'+t().loading;people=await liveSearch();if(!people.length)throw new Error("No usable characters");savePeople(selected,people);}people.forEach(p=>scores[p.id]=0);renderQuestion()}catch(e){show("home");$("homeNote").textContent=t().err}
- finally{$("start").disabled=false;showLibraryCount()}
-}
-async function refreshLibrary(){
- $("refreshLibrary").disabled=true;$("homeNote").textContent=t().refreshing;
- try{const fresh=await liveSearch();if(!fresh.length)throw new Error("No usable characters");savePeople(selected,fresh);showLibraryCount();alert(t().saved)}catch(e){$("homeNote").textContent=t().err}finally{$("refreshLibrary").disabled=false}
-}
-$("answers").addEventListener("click",e=>{const b=e.target.closest("[data-answer]");if(b)answer(b.dataset.answer)});
-$("start").onclick=start;$("refreshLibrary").onclick=refreshLibrary;$("lang").onchange=e=>{lang=e.target.value;setLanguage()};$("back").onclick=()=>{const h=history.pop();if(!h)return;people=h.people;asked=h.asked;scores=h.scores||{};usedQuestionTemplates=new Set(h.usedTemplates||[]);current=h.current;renderQuestion()};$("end").onclick=()=>finish();$("correct").onclick=()=>{alert(t().correct);show("home")};$("wrong").onclick=()=>{const id=$("source").querySelector("a")?.href?.split("/").pop();if(id)excludedIds.add(id);finish()};$("newGame").onclick=()=>{show("home")};
-let speech=true;
-$("sound").onclick=()=>{speech=!speech;$("sound").textContent=speech?"🔊":"🔇";if(!speech&&"speechSynthesis"in window)speechSynthesis.cancel();else if(speech)speak($("question").textContent)};
-setLanguage();
-// Preserve the saved character library between visits.
-try{showLibraryCount()}catch(e){}
-if("serviceWorker"in navigator){navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.update())).catch(()=>{})}
+const Q=[
+["anime","هل الشخصية من الأنمي؟","Is the character from anime?","Le personnage vient-il d'un anime ?"],
+["real","هل هي شخصية حقيقية؟","Is this a real person?","Est-ce une personne réelle ?"],
+["male","هل الشخصية ذكر؟","Is the character male?","Le personnage est-il un homme ?"],
+["hero","هل عندها قدرات أو مهارات خارقة؟","Do they have special powers or abilities?","A-t-il des pouvoirs ou capacités spéciales ?"],
+["pirate","هل كتظهر في One Piece؟","Are they in One Piece?","Apparaît-il dans One Piece ?"],
+["ninja","هل كتظهر في Naruto؟","Are they in Naruto?","Apparaît-il dans Naruto ?"],
+["wizard","هل كتستعمل السحر؟","Do they use magic?","Utilise-t-il la magie ?"],
+["football","هل هي لاعب كرة قدم؟","Are they a football player?","Est-ce un joueur de football ?"],
+["singer","هل هي مغني/ة؟","Are they a singer?","Est-ce un chanteur ?"],
+["game","هل الشخصية من لعبة فيديو؟","Are they from a video game?","Vient-il d'un jeu vidéo ?"],
+["marvel","هل من عالم Marvel؟","Are they from Marvel?","Vient-il de Marvel ?"],
+["movie","هل الشخصية من فيلم أو مسلسل؟","Are they from a movie or TV series?","Vient-il d'un film ou d'une série ?"],
+["wizard_school","هل كتقرا أو كتخدم فمدرسة السحر؟","Are they connected to a school of magic?","Est-il lié à une école de magie ?"],
+["captain","هل هو قائد أو كابتن؟","Are they a captain or leader?","Est-ce un capitaine ou un chef ?"],
+["fast","هل معروف بالسرعة؟","Are they known for speed?","Est-il connu pour sa vitesse ?"],
+["musician","هل كيعزف على آلة موسيقية؟","Do they play a musical instrument?","Joue-t-il d'un instrument ?"],
+["basketball","هل كيلعب كرة السلة؟","Do they play basketball?","Joue-t-il au basket ?"],
+["detective","هل هو محقق؟","Are they a detective?","Est-ce un détective ?"],
+["robot","هل هو روبوت أو آلة؟","Are they a robot or machine?","Est-ce un robot ou une machine ?"],
+["yellow","واش اللون الأصفر مرتبط بالشخصية؟","Is yellow strongly associated with them?","Le jaune est-il associé au personnage ?"]
+];
+const C=[
+["Naruto Uzumaki","ناروتو أوزوماكي","Naruto Uzumaki","anime",["anime","male","hero","ninja","captain"]],
+["Sasuke Uchiha","ساسكي أوتشيها","Sasuke Uchiha","anime",["anime","male","hero","ninja"]],
+["Sakura Haruno","ساكورا هارونو","Sakura Haruno","anime",["anime","hero","ninja"]],
+["Kakashi Hatake","كاكاشي هاتاكي","Kakashi Hatake","anime",["anime","male","hero","ninja","captain"]],
+["Monkey D. Luffy","مونكي دي لوفي","Monkey D. Luffy","anime",["anime","male","hero","pirate","captain"]],
+["Roronoa Zoro","رورونوا زورو","Roronoa Zoro","anime",["anime","male","hero","pirate"]],
+["Nami","نامي","Nami","anime",["anime","hero","pirate"]],
+["Sanji","سانجي","Sanji","anime",["anime","male","hero","pirate"]],
+["Goku","غوكو","Son Goku","anime",["anime","male","hero","fast"]],
+["Vegeta","فيجيتا","Vegeta","anime",["anime","male","hero"]],
+["Light Yagami","لايت ياغامي","Light Yagami","anime",["anime","male","detective"]],
+["L","إل","L","anime",["anime","male","detective"]],
+["Tanjiro Kamado","تانجيرو كامادو","Tanjiro Kamado","anime",["anime","male","hero"]],
+["Nezuko Kamado","نيزوكو كامادو","Nezuko Kamado","anime",["anime","hero"]],
+["Eren Yeager","إيرين ييغر","Eren Yeager","anime",["anime","male","hero"]],
+["Mikasa Ackerman","ميكاسا أكرمان","Mikasa Ackerman","anime",["anime","hero"]],
+["Gojo Satoru","غوجو ساتورو","Gojo Satoru","anime",["anime","male","hero"]],
+["Sailor Moon","سيلور مون","Sailor Moon","anime",["anime","hero"]],
+["Pikachu","بيكاتشو","Pikachu","anime",["anime","hero","yellow","fast"]],
+["Levi Ackerman","ليڤاي أكرمان","Levi Ackerman","anime",["anime","male","hero"]],
+["Cristiano Ronaldo","كريستيانو رونالدو","Cristiano Ronaldo","sport",["real","male","football","fast"]],
+["Lionel Messi","ليونيل ميسي","Lionel Messi","sport",["real","male","football"]],
+["Kylian Mbappé","كيليان مبابي","Kylian Mbappé","sport",["real","male","football","fast"]],
+["Neymar Jr.","نيمار","Neymar Jr.","sport",["real","male","football"]],
+["Achraf Hakimi","أشرف حكيمي","Achraf Hakimi","sport",["real","male","football","fast"]],
+["Erling Haaland","إيرلينغ هالاند","Erling Haaland","sport",["real","male","football"]],
+["LeBron James","ليبرون جيمس","LeBron James","sport",["real","male","basketball"]],
+["Stephen Curry","ستيفن كوري","Stephen Curry","sport",["real","male","basketball"]],
+["Taylor Swift","تايلور سويفت","Taylor Swift","other",["real","singer","musician"]],
+["Shakira","شاكيرا","Shakira","other",["real","singer","musician"]],
+["The Weeknd","ذا ويكند","The Weeknd","other",["real","male","singer","musician"]],
+["MrBeast","مستر بيست","MrBeast","other",["real","male"]],
+["Albert Einstein","ألبرت أينشتاين","Albert Einstein","other",["real","male"]],
+["Harry Potter","هاري بوتر","Harry Potter","movie",["movie","male","wizard","wizard_school","hero"]],
+["Hermione Granger","هيرميون غرينجر","Hermione Granger","movie",["movie","wizard","wizard_school","hero"]],
+["Darth Vader","دارث فيدر","Darth Vader","movie",["movie","male","hero"]],
+["Spider-Man","سبايدرمان","Spider-Man","movie",["movie","male","hero","marvel"]],
+["Iron Man","آيرون مان","Iron Man","movie",["movie","male","hero","marvel","robot"]],
+["Thor","ثور","Thor","movie",["movie","male","hero","marvel"]],
+["Black Panther","بلاك بانثر","Black Panther","movie",["movie","male","hero","marvel"]],
+["Elsa","إلسا","Elsa","movie",["movie","hero","wizard"]],
+["Sherlock Holmes","شيرلوك هولمز","Sherlock Holmes","movie",["movie","male","detective"]],
+["SpongeBob","سبونج بوب","SpongeBob","movie",["movie","yellow"]],
+["Sonic","سونيك","Sonic","game",["game","male","hero","fast","yellow"]],
+["Mario","ماريو","Mario","game",["game","male","hero"]],
+["Luigi","لويجي","Luigi","game",["game","male","hero"]],
+["Lara Croft","لارا كروفت","Lara Croft","game",["game","hero"]],
+["Master Chief","ماستر تشيف","Master Chief","game",["game","male","hero"]],
+["Steve (Minecraft)","ستيف","Steve","game",["game","male"]],
+["Pikachu (Pokémon)","بيكاتشو","Pikachu","game",["game","hero","yellow","fast"]],
+["Pac-Man","باك مان","Pac-Man","game",["game","yellow","fast"]],
+["Kirby","كيربي","Kirby","game",["game","hero"]],
+["Optimus Prime","أوبتيموس برايم","Optimus Prime","movie",["movie","male","robot","hero","captain"]],
+["Shrek","شريك","Shrek","movie",["movie","male"]],
+["Wednesday Addams","وينزداي آدامز","Wednesday Addams","movie",["movie","hero"]],
+["Barbie","باربي","Barbie","movie",["movie","hero"]]
+].map((x,i)=>({id:"c"+i,en:x[0],ar:x[1],fr:x[2],cat:x[3],tags:new Set(x[4])}));
+const $=id=>document.getElementById(id);let lang="ar",candidates=[],answers={},stack=[],currentQ=null,last=null,filter="all";
+const getT=()=>T[lang], qtext=q=>q[lang==="ar"?1:lang==="fr"?3:2], cname=c=>lang==="ar"?c.ar:lang==="fr"?c.fr:c.en;
+function show(id){["home","game","result","addpanel"].forEach(x=>$(x).classList.toggle("hide",x!==id))}
+function updateHome(){let s=JSON.parse(localStorage.getItem("geniusStats")||'{"played":0,"wins":0}');$("played").textContent=s.played;$("wins").textContent=s.wins;$("total").textContent=DB.length}
+let DB=[...C];try{DB.push(...JSON.parse(localStorage.getItem("geniusCustom")||"[]").map((c,i)=>({...c,id:"u"+i,tags:new Set(c.tags)})))}catch{}
+function score(c){let sum=0;for(let [k,v] of Object.entries(answers)){if(v===null)continue;let has=c.tags.has(k);sum+=v===1?(has?1:0):v===.5?(has?.65:.35):v===-1?(has?0:1):v===-.5?(has?.35:.65):0}return sum}
+function chooseQ(){let best=null,bestVal=-1;for(let q of Q){let k=q[0];if(k in answers)continue;let yes=0,no=0;for(let c of candidates){if(c.tags.has(k))yes++;else no++}if(!yes||!no)continue;let balance=1-Math.abs(yes-no)/Math.max(1,candidates.length);let val=balance*(Math.log2(candidates.length+1));if(val>bestVal){bestVal=val;best=q}}return best}
+function start(){candidates=DB.filter(c=>filter==="all"||c.cat===filter);answers={};stack=[];show("game");renderQ()}
+function renderQ(){if(candidates.length<=1||Object.keys(answers).length>=Q.length){finish();return}currentQ=chooseQ();if(!currentQ){finish();return}let count=Object.keys(answers).length;$("qnum").textContent=getT().q+" "+(count+1)+" / "+Q.length;$("remaining").textContent=candidates.length+" "+getT().left;$("bar").style.width=(count/Q.length*100)+"%";$("question").textContent=qtext(currentQ);$("answers").innerHTML="";[["yes",1],["probably",.5],["no",-1],["unlikely",-.5],["unknown",null]].forEach(([key,val])=>{let b=document.createElement("button");b.className="btn "+(val===null?"soft":"");b.textContent=getT()[key];b.onclick=()=>answer(currentQ[0],val);$("answers").appendChild(b)})}
+function answer(k,v){stack.push({answers:{...answers},candidates:[...candidates]});answers[k]=v;candidates=candidates.map(c=>({...c,score:score(c)})).sort((a,b)=>b.score-a.score);renderQ()}
+function finish(){candidates.sort((a,b)=>score(b)-score(a));last=candidates[0]||null;show("result");let conf=last?Math.round(score(last)/Math.max(1,Object.values(answers).filter(v=>v!==null).length)*100):0;if(!last||conf<48){$("guess").textContent=getT().none;$("resultEmoji").textContent="🤔";$("confidence").textContent=getT().confidence+" —";$("resultText").textContent="";$("yes").classList.add("hide");$("no").classList.add("hide")}else{$("guess").textContent=cname(last);$("resultEmoji").textContent=last.cat==="sport"?"⚽":last.cat==="anime"?"🎌":last.cat==="game"?"🎮":"🎬";$("confidence").textContent=getT().confidence+" "+conf+"%";$("resultText").textContent=getT().left+": "+candidates.length;$("yes").classList.remove("hide");$("no").classList.remove("hide")}}
+function stat(k){let s=JSON.parse(localStorage.getItem("geniusStats")||'{"played":0,"wins":0}');s[k]++;localStorage.setItem("geniusStats",JSON.stringify(s));updateHome()}
+function buildCats(){let labels=getT().cats;let vals=["all","anime","movie","sport","game"];$("categories").innerHTML="";vals.forEach((v,i)=>{let b=document.createElement("button");b.className="btn soft";b.textContent=labels[i];b.style.padding="9px";b.onclick=()=>{filter=v;[...$("categories").children].forEach(x=>x.style.borderColor="");b.style.borderColor="var(--gold)"};if(v===filter)b.style.borderColor="var(--gold)";$("categories").appendChild(b)})}
+function applyLang(){let t=getT();document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";$("intro").textContent=t.intro;$("start").textContent=t.start;$("learn").textContent=t.learn;$("add").textContent=t.add;$("playedLabel").textContent=t.played;$("winsLabel").textContent=t.wins;$("totalLabel").textContent=t.total;$("notice").textContent=t.notice;$("back").textContent=t.back;$("restart").textContent=t.end;$("yes").textContent=t.correct;$("no").textContent=t.wrong;$("again").textContent=t.again;$("addTitle").textContent=t.addTitle;$("addDesc").textContent=t.addDesc;$("nameLabel").textContent=t.nameLabel;$("kindLabel").textContent=t.kindLabel;$("saveSuggestion").textContent=t.save;$("cancelAdd").textContent=t.cancel;buildCats();updateHome();if(!$("game").classList.contains("hide")&&currentQ)renderQ()}
+$("lang").onchange=e=>{lang=e.target.value;applyLang()};$("start").onclick=start;$("learn").onclick=()=>alert(getT().how);$("add").onclick=()=>show("addpanel");$("cancelAdd").onclick=()=>show("home");$("again").onclick=start;$("back").onclick=()=>{let p=stack.pop();if(!p){show("home");return}answers=p.answers;candidates=p.candidates;renderQ()};$("restart").onclick=()=>show("home");
+$("yes").onclick=()=>{stat("wins");stat("played");alert(getT().correct);show("home")};$("no").onclick=()=>{if(last){candidates=candidates.filter(c=>c.id!==last.id);finish()}else show("home")};
+$("saveSuggestion").onclick=async()=>{let n=$("charName").value.trim();if(!n){$("suggestMsg").textContent=getT().nameLabel;return}let item={name:n,category:$("charKind").value,language:lang};let arr=JSON.parse(localStorage.getItem("geniusCustom")||"[]");arr.push({en:n,ar:n,fr:n,cat:item.category,tags:[]});localStorage.setItem("geniusCustom",JSON.stringify(arr));let msg=getT().saved;if(API_BASE){try{let r=await fetch(API_BASE.replace(/\/$/,"")+"/api/suggestions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(item)});if(!r.ok)throw new Error("API");msg+=" ☁️"}catch(e){msg+=" (محلياً فقط؛ تعذر الاتصال بالخادم)"}}$("suggestMsg").textContent=msg;$("charName").value="";DB=[...C,...arr.map((c,i)=>({...c,id:"u"+i,tags:new Set(c.tags)}))];updateHome()};
+$("sound").onclick=()=>{$("sound").textContent=$("sound").textContent==="🔊"?"🔇":"🔊"};
+applyLang();if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 </script></body></html>

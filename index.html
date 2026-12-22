@@ -1,5 +1,229 @@
-GENIUS AI — البومة الحكيمة
-GENIUS AI
-العربيةEnglishFrançais
-🏠
-🦉
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f3d3e">
+<link rel="manifest" href="manifest.json">
+<title>GENIUS AI — البومة الحكيمة</title>
+<style>
+:root{--bg:#0f3d3e;--card:#fffdf5;--ink:#132a2b;--gold:#f2b632;box-sizing:border-box}
+*{box-sizing:inherit;margin:0;padding:0}
+body{font-family:Tahoma,system-ui,sans-serif;background:var(--bg);color:#fff;min-height:100vh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+header{display:flex;justify-content:space-between;padding:14px;font-weight:bold}
+select,header button{background:#fff2;color:#fff;border:0;border-radius:12px;padding:6px 10px}
+select option{color:#000}
+#owl{flex:1;display:grid;place-items:center;font-size:110px;min-height:170px}
+main{background:var(--card);color:var(--ink);border-radius:26px 26px 0 0;padding:22px 16px calc(24px + env(safe-area-inset-bottom));text-align:center}
+h2{font-size:21px;line-height:1.5;margin-bottom:14px}
+p{color:#567;margin-bottom:12px}
+main button,input{width:100%;border:0;border-radius:14px;padding:14px;font:bold 16px Tahoma,sans-serif;margin-top:9px}
+main button{background:var(--gold);color:var(--ink);cursor:pointer}
+main button.alt{background:#e4eeec}
+input{border:2px solid #cdd}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 9px}
+.grid button:first-child{grid-column:1/-1}
+</style>
+</head>
+<body>
+<header><span>GENIUS AI</span><span>
+<select id="lang" aria-label="Language"><option value="0">العربية</option><option value="1">English</option><option value="2">Français</option></select>
+<button id="home" aria-label="Home">🏠</button></span></header>
+<div id="owl">🦉</div>
+<main id="box"></main>
+<script>
+// tag|العربية|English|Français
+const Q=`male|هل هو ذكر؟|Is it male?|Est-ce un homme ?
+real|هل هو شخص حقيقي؟|A real person?|Une personne réelle ?
+alive|هل هو على قيد الحياة؟|Still alive?|Encore en vie ?
+sport|هل هو رياضي؟|An athlete?|Un sportif ?
+foot|هل يلعب كرة القدم؟|A footballer?|Un footballeur ?
+actor|هل هو ممثل؟|An actor?|Un acteur ?
+singer|هل هو مغني؟|A singer?|Un chanteur ?
+science|هل هو عالم؟|A scientist?|Un scientifique ?
+tech|هل هو معروف في التكنولوجيا؟|Known for tech?|Connu dans la tech ?
+politics|هل هو سياسي أو حاكم؟|A politician or ruler?|Un politicien ou dirigeant ?
+web|هل هو صانع محتوى؟|A content creator?|Un créateur de contenu ?
+arab|هل هو عربي؟|Arab?|Arabe ?
+usa|هل هو أمريكي؟|American?|Américain ?
+eur|هل هو أوروبي؟|European?|Européen ?
+young|هل هو شاب (أقل من 35)؟|Young (under 35)?|Jeune (moins de 35 ans) ?
+anime|هل هو من الأنمي؟|From anime?|D’un anime ?
+hero|هل هو بطل خارق؟|A superhero?|Un super-héros ?
+marvel|هل هو من مارفل؟|From Marvel?|De Marvel ?
+game|هل هو من ألعاب الفيديو؟|From a video game?|D’un jeu vidéo ?
+toon|هل هو شخصية مرسومة؟|A drawn character?|Un personnage dessiné ?
+evil|هل هو شرير؟|A villain?|Un méchant ?
+fight|هل يقاتل؟|Does it fight?|Il combat ?
+funny|هل هو مضحك؟|Is it funny?|Est-il drôle ?
+animal|هل هو حيوان أو مخلوق؟|An animal or creature?|Un animal ou une créature ?
+magic|هل عنده قوى أو سحر؟|Has powers or magic?|Des pouvoirs ou de la magie ?
+rich|هل هو معروف بالمال؟|Known for wealth?|Connu pour sa richesse ?
+adult|هل هو ممثل أفلام للكبار؟|An adult film performer?|Un acteur de films pour adultes ?
+dz|هل هو جزائري؟|Algerian?|Algérien ?
+egy|هل هو مصري؟|Egyptian?|Égyptien ?
+ma|هل هو مغربي؟|Moroccan?|Marocain ?
+fr|هل هو فرنسي؟|French?|Français ?
+br|هل هو برازيلي؟|Brazilian?|Brésilien ?
+uk|هل هو بريطاني؟|British?|Britannique ?
+old|هل ولد قبل 1970؟|Born before 1970?|Né avant 1970 ?`.split("\n").map(l=>l.split("|"));
+const BASE=`كريستيانو رونالدو|Cristiano Ronaldo|male real alive sport foot eur rich
+ليونيل ميسي|Lionel Messi|male real alive sport foot rich
+كيليان مبابي|Kylian Mbappé|male real alive sport foot eur young rich
+محمد صلاح|Mohamed Salah|male real alive sport foot arab egy
+رياض محرز|Riyad Mahrez|male real alive sport foot arab eur dz
+زين الدين زيدان|Zinedine Zidane|male real alive sport foot eur
+مارادونا|Maradona|male real sport foot
+مايكل جوردان|Michael Jordan|male real alive sport usa rich
+سيرينا ويليامز|Serena Williams|real alive sport usa
+ألبرت أينشتاين|Albert Einstein|male real science eur usa
+إسحاق نيوتن|Isaac Newton|male real science eur
+ماري كوري|Marie Curie|real science eur
+ابن سينا|Avicenna|male real science
+إيلون ماسك|Elon Musk|male real alive tech usa rich
+ستيف جوبز|Steve Jobs|male real tech usa rich
+تايلور سويفت|Taylor Swift|real alive singer usa rich
+مايكل جاكسون|Michael Jackson|male real singer usa rich
+فيروز|Fairuz|real alive singer arab
+أم كلثوم|Umm Kulthum|real singer arab egy old
+الشاب خالد|Cheb Khaled|male real alive singer arab dz old
+توم كروز|Tom Cruise|male real alive actor usa
+ليوناردو دي كابريو|Leonardo DiCaprio|male real alive actor usa rich
+عادل إمام|Adel Imam|male real alive actor arab funny egy old
+زيندايا|Zendaya|real alive actor singer usa young
+دواين جونسون|Dwayne Johnson|male real alive actor sport fight usa
+دونالد ترامب|Donald Trump|male real alive politics usa rich
+باراك أوباما|Barack Obama|male real alive politics usa
+الأمير عبد القادر|Emir Abdelkader|male real politics arab fight dz old
+كليوباترا|Cleopatra|real politics
+نابليون|Napoleon|male real politics eur fight
+مستر بيست|MrBeast|male real alive web usa young rich
+بيودي باي|PewDiePie|male real alive web eur funny
+أيرون مان|Iron Man|male hero marvel usa fight rich tech
+سبايدرمان|Spider-Man|male hero marvel usa fight young magic funny
+باتمان|Batman|male hero usa fight rich
+سوبرمان|Superman|male hero usa fight magic
+وندر وومان|Wonder Woman|hero fight magic
+الجوكر|Joker|male evil funny
+ثانوس|Thanos|male marvel evil fight magic animal
+ناروتو|Naruto|male anime toon fight magic young funny
+غوكو|Goku|male anime toon fight magic funny
+لوفي|Luffy|male anime toon fight magic young funny rich
+ساسكي|Sasuke|male anime toon fight magic young evil
+ميكاسا|Mikasa|anime toon fight young
+المحقق كونان|Detective Conan|male anime toon young
+غرندايزر|Grendizer|anime toon hero fight
+ماريو|Mario|male game toon fight funny
+سونيك|Sonic|male game toon fight animal young
+بيكاتشو|Pikachu|game toon anime animal magic fight
+لارا كروفت|Lara Croft|game fight eur rich
+سبونج بوب|SpongeBob|male toon animal funny young
+ميكي ماوس|Mickey Mouse|male toon animal funny usa
+إلسا|Elsa|toon magic young
+توم (توم وجيري)|Tom the cat|male toon animal funny evil
+هاري بوتر|Harry Potter|male magic young eur
+شريك|Shrek|male toon animal funny fight
+دارث فيدر|Darth Vader|male evil fight magic
+شيرلوك هولمز|Sherlock Holmes|male eur
+علاء الدين|Aladdin|male toon arab young`.split("\n").map(l=>{const[a,e,t]=l.split("|");return{a,e,t:t.split(" ")}});
+const UI=[
+["فكّر في شخصية وأنا نخمّنها","ابدأ","نعم","لا","ممكن","الظاهر لا","ما نعرفش","رجوع","هل تفكر في","لعبة جديدة","ما عرفتهاش! شكون هي؟","اكتب الاسم","علّمني","شكراً، تعلمتها","ربحت!","سؤال"],
+["Think of a character and I’ll guess it","Start","Yes","No","Probably","Probably not","Don’t know","Back","Are you thinking of","New game","You beat me! Who was it?","Type the name","Teach me","Thanks, learned it","Got it!","Question"],
+["Pensez à un personnage, je le devine","Commencer","Oui","Non","Probablement","Plutôt non","Je ne sais pas","Retour","Pensez-vous à","Nouvelle partie","Vous avez gagné ! Qui était-ce ?","Écrivez le nom","Apprenez-moi","Merci, c’est appris","Trouvé !","Question"]];
+const $=id=>document.getElementById(id);
+let L=0,ans={},hist=[],out=[],tries=0;
+const load=()=>{try{return JSON.parse(localStorage.getItem("learned"))||[]}catch{return[]}};
+const JOBS=[["Q937857","sport foot",70],["Q33999","actor",70],["Q10800557","actor",80],["Q177220","singer",60],["Q82955","politics",100],["Q901","science",60],["Q17125263","web",20],["Q488111","adult",15],["Q2066131","sport",70]];
+const LANDS={Q30:"usa",Q262:"dz arab",Q79:"egy arab",Q1028:"ma arab",Q948:"arab",Q851:"arab",Q822:"arab",Q858:"arab",Q796:"arab",Q142:"fr eur",Q155:"br",Q145:"uk eur",Q183:"eur",Q38:"eur",Q29:"eur",Q45:"eur"};
+let wiki=[];
+try{wiki=JSON.parse(localStorage.getItem("wiki3"))||[]}catch{}
+async function fetchJob([job,tags,min]){
+  const q=`SELECT ?p ?ar ?en ?s (SAMPLE(?g) AS ?G) (SAMPLE(?c) AS ?C) (SAMPLE(?b) AS ?B) (SAMPLE(?d) AS ?D) (SAMPLE(?i) AS ?I) WHERE{?p wdt:P106 wd:${job};wikibase:sitelinks ?s.FILTER(?s>${min})?p wdt:P31 wd:Q5;rdfs:label ?en.FILTER(LANG(?en)="en")OPTIONAL{?p rdfs:label ?ar.FILTER(LANG(?ar)="ar")}OPTIONAL{?p wdt:P21 ?g}OPTIONAL{?p wdt:P27 ?c}OPTIONAL{?p wdt:P569 ?b}OPTIONAL{?p wdt:P570 ?d}OPTIONAL{?p wdt:P18 ?i}}GROUP BY ?p ?ar ?en ?s ORDER BY DESC(?s) LIMIT 250`;
+  const res=await fetch("https://query.wikidata.org/sparql?format=json&query="+encodeURIComponent(q));
+  if(!res.ok)throw new Error(res.status);
+  return(await res.json()).results.bindings.map(x=>{
+    const v=k=>x[k]?x[k].value:"",t=["real",...tags.split(" ")];
+    const year=parseInt(v("B"));
+    if(v("G").endsWith("/Q6581097"))t.push("male");
+    if(!v("D")&&year>1925){t.push("alive");if(year>1991)t.push("young")}
+    if(year<1970)t.push("old");
+    const land=LANDS[v("C").split("/").pop()];if(land)t.push(...land.split(" "));
+    return{a:v("ar")||v("en"),e:v("en"),t,s:+v("s"),img:v("I").replace("http:","https:")+(v("I")?"?width=300":"")};
+  });
+}
+async function update(){
+  if(wiki.length)return;
+  const found=new Map();
+  for(const j of JOBS){
+    try{for(const c of await fetchJob(j)){const o=found.get(c.e);if(o)o.t=[...new Set([...o.t,...c.t])];else found.set(c.e,c)}}catch(e){console.warn(j[0],e)}
+    wiki=[...found.values()];
+  }
+  try{localStorage.setItem("wiki3",JSON.stringify(wiki))}catch{}
+}
+async function photo(c){
+  if(c.img)return c.img;
+  try{const r=await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(c.e));
+    return(await r.json()).thumbnail?.source||""}catch{return""}
+}
+const all=()=>{const m=new Map();[...wiki,...BASE].forEach(c=>{const o=m.get(c.e);m.set(c.e,o?{...o,...c,t:[...new Set([...o.t,...c.t])]}:c)});load().forEach(c=>m.set(c.e,{...m.get(c.e),...c}));return[...m.values()]};
+const name=c=>L?c.e:c.a;
+function ranked(){
+  const r=all().filter(c=>!out.includes(c.a)).map(c=>{
+    let p=Math.log((c.s||100)+2);
+    for(const k in ans){const v=ans[k];if(v)p*=.05+.95*(1-Math.abs(v-(c.t.includes(k)?1:-1))/2)**2}
+    return{c,p}});
+  const s=r.reduce((n,x)=>n+x.p,0);
+  r.forEach(x=>x.p/=s);
+  return r.sort((a,b)=>b.p-a.p);
+}
+function best(r){
+  let q=null,d=.49;
+  for(const x of Q){if(x[0]in ans)continue;
+    const y=r.reduce((n,i)=>n+(i.c.t.includes(x[0])?i.p:0),0);
+    if(Math.abs(y-.5)<d){d=Math.abs(y-.5);q=x}}
+  return q;
+}
+function view(title,buttons,owl="🦉",cls=""){
+  $("owl").textContent=owl;
+  const box=$("box"),h=document.createElement("h2"),g=document.createElement("div");
+  h.textContent=title;g.className=cls;box.replaceChildren(h,g);
+  buttons.forEach(([label,fn,alt])=>{const b=document.createElement("button");b.textContent=label;b.onclick=fn;if(alt)b.className="alt";g.append(b)});
+}
+function home(){const u=UI[L];ans={};hist=[];out=[];tries=0;view(u[0],[[u[1],next]])}
+function next(){
+  const u=UI[L],r=ranked(),q=best(r),n=hist.length;
+  if(!r.length||tries>=6)return teach();
+  if(!q||n>=25||(n>=8&&(r.length<2||r[0].p>4*r[1].p)))return guess(r[0].c);
+  const set=v=>()=>{ans[q[0]]=v;hist.push(q[0]);next()};
+  const b=[[u[2],set(1)],[u[3],set(-1)],[u[4],set(.5),1],[u[5],set(-.5),1],[u[6],set(0),1]];
+  if(n)b.push([u[7],()=>{delete ans[hist.pop()];next()},1]);
+  view(`${u[15]} ${n+1}: ${q[L+1]}`,b,"🤔","grid");
+}
+function guess(c){
+  const u=UI[L];
+  view(`${u[8]} ${name(c)}${L?"?":"؟"}`,[[u[2],()=>{learn(c.a,c.e);view(u[14],[[u[9],home]],"🎉")}],[u[3],()=>{out.push(c.a);tries++;next()},1]],"🧐");
+  const h=$("box").firstChild;
+  photo(c).then(src=>{if(!src||!h.isConnected)return;const i=new Image();i.src=src;i.alt=name(c);i.style.cssText="display:block;margin:10px auto;max-width:60%;max-height:220px;border-radius:14px";h.after(i)});
+}
+function teach(){
+  const u=UI[L];
+  view(u[10],[[u[12],()=>{
+    const v=$("nm").value.trim();if(!v)return;
+    const old=all().find(c=>c.a===v||c.e.toLowerCase()===v.toLowerCase());
+    learn(old?old.a:v,old?old.e:v);view(u[13],[[u[9],home]],"📚")}],[u[9],home,1]],"😮");
+  const i=document.createElement("input");i.id="nm";i.placeholder=u[11];i.maxLength=60;
+  $("box").firstChild.after(i);
+}
+function learn(a,e){
+  const old=all().find(c=>c.a===a),t=new Set(old?old.t:[]);
+  for(const k in ans){if(ans[k]===1)t.add(k);if(ans[k]===-1)t.delete(k)}
+  try{localStorage.setItem("learned",JSON.stringify([...load().filter(c=>c.e!==e),{a,e,t:[...t]}]))}catch{}
+}
+$("lang").onchange=e=>{L=+e.target.value;document.documentElement.dir=L?"ltr":"rtl";document.documentElement.lang=["ar","en","fr"][L];home()};
+$("home").onclick=home;
+home();
+update();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>

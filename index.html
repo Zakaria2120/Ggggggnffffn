@@ -200,7 +200,26 @@ const QUESTIONS = [
  ['writer',['هل هي كاتبة أو كاتب؟','Are they a writer?','Est-ce un écrivain ?']],
  ['music',['هل لها علاقة بالموسيقى؟','Are they involved in music?','Est-elle liée à la musique ?']],
  ['old',['هل وُلدت قبل سنة 1970؟','Were they born before 1970?','Est-elle née avant 1970 ?']],
- ['young',['هل وُلدت بعد سنة 1990؟','Were they born after 1990?','Est-elle née après 1990 ?']]
+ ['young',['هل وُلدت بعد سنة 1990؟','Were they born after 1990?','Est-elle née après 1990 ?']],
+ ['director',['هل هي مخرجة أو مخرج؟','Are they a film director?','Est-ce un réalisateur ?']],
+ ['comedian',['هل تشتهر بالكوميديا؟','Are they a comedian?','Est-ce un humoriste ?']],
+ ['model',['هل تعمل في عرض الأزياء؟','Are they a fashion model?','Est-ce un mannequin ?']],
+ ['creator',['هل هي صانعة محتوى؟','Are they an online content creator?','Est-ce un créateur de contenu ?']],
+ ['historical',['هل هي شخصية تاريخية؟','Are they a historical figure?','Est-ce une figure historique ?']],
+ ['tennis',['هل لها علاقة بالتنس؟','Are they associated with tennis?','Est-elle liée au tennis ?']],
+ ['boxing',['هل لها علاقة بالملاكمة؟','Are they associated with boxing?','Est-elle liée à la boxe ?']],
+ ['director',['هل أخرجت أفلاماً؟','Have they directed films?','A-t-elle réalisé des films ?']],
+ ['arab',['هل هي من العالم العربي؟','Are they from the Arab world?','Vient-elle du monde arabe ?']],
+ ['asian',['هل هي آسيوية؟','Are they Asian?','Est-elle asiatique ?']],
+ ['african',['هل هي إفريقية؟','Are they African?','Est-elle africaine ?']],
+ ['streamer',['هل تبث محتوى مباشراً على الإنترنت؟','Are they a livestreamer?','Fait-elle du streaming en direct ?']],
+ ['invention',['هل اشتهرت باختراع أو اكتشاف؟','Are they known for an invention or discovery?','Est-elle connue pour une invention ou découverte ?']],
+ ['award',['هل فازت بجائزة عالمية؟','Have they won a major award?','A-t-elle remporté un prix important ?']],
+ ['team',['هل لعبت ضمن فريق رياضي؟','Have they played for a sports team?','A-t-elle joué dans une équipe sportive ?']],
+ ['superpower',['هل تمتلك قوة خارقة؟','Do they have superpowers?','A-t-elle des super-pouvoirs ?']],
+ ['detective',['هل هي محققة أو محقق؟','Are they a detective?','Est-ce un détective ?']],
+ ['school',['هل تدور قصتها حول المدرسة؟','Is their story set around a school?','Son histoire se déroule-t-elle à l’école ?']],
+ ['space',['هل ترتبط قصتها بالفضاء؟','Is their story connected to space?','Son histoire est-elle liée à l’espace ?']]
 ];
 const QIDS = QUESTIONS.map(q=>q[0]);
 const make = (a,e,d,t,kind='fiction',pop=40)=>({id:e.toLowerCase().replace(/[^a-z0-9]+/g,'-'),a,e,d,t:t.split(' '),kind,pop,complete:false});
@@ -294,7 +313,7 @@ const OCC = {
  Q33999:['actor','movie'], Q10798782:['actor','series'], Q482980:['sport'],
  Q11338576:['sport'], Q15981151:['creator'], Q639669:['creator'],
  Q183945:['director','movie'], Q28389:['director','movie'], Q947873:['model'],
- Q6625963:['comedian','actor'], Q177220:['singer','music'], Q488205:['writer']
+ Q6625963:['comedian','actor'], Q177220:['singer','music'], Q488205:['writer'], Q639669:['creator'], Q482980:['sport'], Q11338576:['sport'], Q15981151:['creator']
 };
 const COUNTRIES = {
  Q1028:['moroccan','arab'],Q262:['algerian','arab'],Q79:['egyptian','arab'],
@@ -383,7 +402,7 @@ function chooseQuestion(ranked){
    const hn=entropy(no.map(x=>x/(pn||1)));
    const hu=entropy(unknown.map(x=>x/(pu||1)));
    const gain=currentH-(py*hy+pn*hn+pu*hu);
-   if(gain>bestGain){bestGain=gain;best=q}
+   if(gain>bestGain+0.0005 || (Math.abs(gain-bestGain)<=0.0005 && Math.random()<0.35)){bestGain=gain;best=q}
  }
  return bestGain>.015?best:null;
 }
@@ -543,7 +562,15 @@ async function loadOnline(){
      if(!combined.has(id))combined.set(id,{id,a:val('arLabel')||en,e:en,d:val('arDescription')||val('description')||'',t:['real'],known:['real'],negative:[],complete:false,kind:'real',pop:Number(val('links'))||20,img:val('image').replace(/^http:/,'https:')});
      const c=combined.get(id),occ=val('occupation').split('/').pop();
      (OCC[occ]||[]).forEach(tag=>c.t.push(tag));
-     c.known.push(...['sport','football','basketball','actor','singer','scientist','tech','politics','creator','writer','artist']);
+     c.known.push(...['sport','football','basketball','actor','singer','scientist','tech','politics','creator','writer','artist','director','comedian','model','tennis','boxing','streamer','historical','award','team','arab','asian','african']);
+     const probe=(val('description')+' '+val('arDescription')).toLowerCase();
+     if(/comedian|comic actor|stand-up comedian/.test(probe))c.t.push('comedian');
+     if(/film director|television director/.test(probe))c.t.push('director');
+     if(/fashion model|model \(person\)/.test(probe))c.t.push('model');
+     if(/streamer|youtuber|internet personality|content creator/.test(probe))c.t.push('creator','streamer');
+     if(/tennis/.test(probe))c.t.push('tennis','sport');
+     if(/boxer|boxing/.test(probe))c.t.push('boxing','sport');
+     if(/historical figure|monarch|pharaoh|emperor|ancient/.test(probe))c.t.push('historical');
      const gender=val('gender').split('/').pop();
      if(gender==='Q6581097'){c.t.push('male');c.known.push('male','female')}
      if(gender==='Q6581072'){c.t.push('female');c.known.push('male','female')}

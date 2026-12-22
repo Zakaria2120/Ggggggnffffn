@@ -1,16 +1,16 @@
 {
-  "name": "GENIUS AI",
+  "name": "GENIUS AI — Character Guessing",
   "short_name": "GENIUS AI",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0b0916",
-  "theme_color": "#0b0916",
-  "description": "لعبة تخمين الشخصيات",
+  "background_color": "#31002d",
+  "theme_color": "#65135e",
+  "description": "لعبة تخمين الشخصيات بالعربية والإنجليزية والفرنسية",
   "icons": [
     {
-      "src": "icon.svg",
+      "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

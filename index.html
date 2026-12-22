@@ -201,14 +201,13 @@ const QUESTIONS = [
  ['music',['هل لها علاقة بالموسيقى؟','Are they involved in music?','Est-elle liée à la musique ?']],
  ['old',['هل وُلدت قبل سنة 1970؟','Were they born before 1970?','Est-elle née avant 1970 ?']],
  ['young',['هل وُلدت بعد سنة 1990؟','Were they born after 1990?','Est-elle née après 1990 ?']],
- ['director',['هل هي مخرجة أو مخرج؟','Are they a film director?','Est-ce un réalisateur ?']],
  ['comedian',['هل تشتهر بالكوميديا؟','Are they a comedian?','Est-ce un humoriste ?']],
  ['model',['هل تعمل في عرض الأزياء؟','Are they a fashion model?','Est-ce un mannequin ?']],
- ['creator',['هل هي صانعة محتوى؟','Are they an online content creator?','Est-ce un créateur de contenu ?']],
+
  ['historical',['هل هي شخصية تاريخية؟','Are they a historical figure?','Est-ce une figure historique ?']],
  ['tennis',['هل لها علاقة بالتنس؟','Are they associated with tennis?','Est-elle liée au tennis ?']],
  ['boxing',['هل لها علاقة بالملاكمة؟','Are they associated with boxing?','Est-elle liée à la boxe ?']],
- ['arab',['هل هي من العالم العربي؟','Are they from the Arab world?','Vient-elle du monde arabe ?']],
+
  ['asian',['هل هي آسيوية؟','Are they Asian?','Est-elle asiatique ?']],
  ['african',['هل هي إفريقية؟','Are they African?','Est-elle africaine ?']],
  ['streamer',['هل تبث محتوى مباشراً على الإنترنت؟','Are they a livestreamer?','Fait-elle du streaming en direct ?']],
@@ -363,7 +362,7 @@ function likelihood(c,key,answer){
  if(s===0)return 1;
  const agrees=(s===1);
  const a=Math.abs(answer);
- const base=a>.9?.91:.69;
+ const base=a>.9?.84:.65;
  const p=agrees?base:1-base;
  return answer>0?p:1-p;
 }
@@ -396,20 +395,20 @@ function chooseQuestion(ranked){
      else{unknown.push(p);pu+=p}
    });
    const covered=py+pn;
-   if(covered<.30||Math.min(py,pn)<.045)continue;
+   if(covered<.18||Math.min(py,pn)<.025)continue;
    const hy=entropy(yes.map(x=>x/(py||1)));
    const hn=entropy(no.map(x=>x/(pn||1)));
    const hu=entropy(unknown.map(x=>x/(pu||1)));
    const gain=currentH-(py*hy+pn*hn+pu*hu);
    if(gain>bestGain+0.0005 || (Math.abs(gain-bestGain)<=0.0005 && Math.random()<0.35)){bestGain=gain;best=q}
  }
- return bestGain>.015?best:null;
+ return bestGain>.006?best:null;
 }
 function textQuestion(q){return q[1][language==='ar'?0:language==='en'?1:2]}
 function updateStatus(){
  $('round-pill').textContent=game?(t('question')+' '+questionCount):t('ready');
  $('online-pill').innerHTML=t('known')+': <strong>'+candidateList().length+'</strong>';
- $('progress-bar').style.width=Math.min(100,questionCount/24*100)+'%';
+ $('progress-bar').style.width=Math.min(100,questionCount/30*100)+'%';
 }
 function drawCategories(){
  const el=$('categories');el.replaceChildren();
@@ -441,7 +440,7 @@ function nextTurn(){
  if(!r.length){showTeach();return}
  const q=chooseQuestion(r);
  const second=r[1]?.p||0;
- if(questionCount>=24||!q||(questionCount>=7&&r[0].p>.60&&r[0].p>Math.max(.025,second)*2.7)){
+ if(questionCount>=30||!q||(questionCount>=9&&r[0].p>.78&&r[0].p>Math.max(.015,second)*3.5)){
    makeGuess(r[0].c);return;
  }
  current=q;asked.push(q[0]);questionCount++;
@@ -561,7 +560,7 @@ async function loadOnline(){
      if(!combined.has(id))combined.set(id,{id,a:val('arLabel')||en,e:en,d:val('arDescription')||val('description')||'',t:['real'],known:['real'],negative:[],complete:false,kind:'real',pop:Number(val('links'))||20,img:val('image').replace(/^http:/,'https:')});
      const c=combined.get(id),occ=val('occupation').split('/').pop();
      (OCC[occ]||[]).forEach(tag=>c.t.push(tag));
-     c.known.push(...['sport','football','basketball','actor','singer','scientist','tech','politics','creator','writer','artist','director','comedian','model','tennis','boxing','streamer','historical','award','team','arab','asian','african']);
+     // Missing Wikidata occupations are unknown, not proof that a person lacks a profession.
      const probe=(val('description')+' '+val('arDescription')).toLowerCase();
      if(/comedian|comic actor|stand-up comedian/.test(probe))c.t.push('comedian');
      if(/film director|television director/.test(probe))c.t.push('director');

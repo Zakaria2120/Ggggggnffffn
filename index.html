@@ -2,699 +2,185 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#4a1a6b">
-<meta name="description" content="GENIUS AI — المارد الأزرق يخمّن الشخصية اللي فكّر فيها">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f3d3e">
 <link rel="manifest" href="manifest.json">
-<title>GENIUS AI — المارد الأزرق</title>
+<title>GENIUS AI — البومة الحكيمة</title>
 <style>
-:root {
-  --bg-top: #5c1d7a;
-  --bg-mid: #3d1458;
-  --bg-bot: #1e0a30;
-  --card: #ffffff;
-  --gold: #f5c542;
-  --gold-dark: #e0a820;
-  --purple: #6b2d8b;
-  --text: #222;
-  --muted: #666;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html, body {
-  height: 100%;
-  font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 45%, var(--bg-bot) 100%);
-  color: #fff;
-  overflow-x: hidden;
-  -webkit-tap-highlight-color: transparent;
-}
-body {
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-}
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 16px;
-  position: relative;
-  z-index: 10;
-}
-.brand {
-  font-weight: 800;
-  font-size: 18px;
-  letter-spacing: 0.5px;
-  color: #ffd86b;
-  text-shadow: 0 1px 3px rgba(0,0,0,.4);
-}
-.header-right {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-.icon-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: none;
-  background: rgba(255,255,255,.15);
-  color: #fff;
-  font-size: 16px;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
-select.lang {
-  background: rgba(255,255,255,.15);
-  border: 1px solid rgba(255,255,255,.25);
-  color: #fff;
-  border-radius: 20px;
-  padding: 6px 12px;
-  font-size: 13px;
-}
-.genie-area {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  min-height: 280px;
-  padding: 10px 0 20px;
-}
-.stars {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    radial-gradient(1.5px 1.5px at 20% 30%, #fff, transparent),
-    radial-gradient(1.5px 1.5px at 70% 15%, #fff, transparent),
-    radial-gradient(1px 1px at 40% 60%, #fff8, transparent),
-    radial-gradient(1.5px 1.5px at 85% 45%, #fff, transparent),
-    radial-gradient(1px 1px at 10% 80%, #fff6, transparent),
-    radial-gradient(1.5px 1.5px at 55% 25%, #fff, transparent);
-  opacity: .7;
-}
-.moon {
-  position: absolute;
-  top: 30px;
-  left: 40px;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  background: #f0e6c8;
-  box-shadow: 0 0 30px #f0e6c866;
-  opacity: .85;
-}
-.moon::after {
-  content: "";
-  position: absolute;
-  top: -8px;
-  right: -12px;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: var(--bg-top);
-}
-.genie-wrap {
-  position: relative;
-  z-index: 2;
-  width: 220px;
-  height: 260px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
-.genie-svg {
-  width: 200px;
-  height: 240px;
-  filter: drop-shadow(0 12px 25px rgba(0,0,0,.45));
-  transition: transform .3s ease;
-}
-.genie-wrap.thinking .genie-svg { transform: scale(1.02); }
-.genie-wrap.happy .genie-svg { transform: scale(1.05) translateY(-6px); }
-.genie-wrap.confident .genie-svg { transform: scale(1.03); }
-.card {
-  background: #fff;
-  color: var(--text);
-  border-radius: 28px 28px 0 0;
-  padding: 22px 18px 28px;
-  box-shadow: 0 -8px 40px rgba(0,0,0,.35);
-  position: relative;
-  z-index: 5;
-  min-height: 260px;
-}
-.card h2 {
-  text-align: center;
-  font-size: 22px;
-  font-weight: 800;
-  margin-bottom: 6px;
-  color: #2a1a4a;
-}
-.card .subtitle {
-  text-align: center;
-  color: var(--muted);
-  font-size: 14px;
-  margin-bottom: 18px;
-  line-height: 1.5;
-}
-.question-text {
-  text-align: center;
-  font-size: 20px;
-  font-weight: 700;
-  color: #1a1030;
-  margin: 12px 0 20px;
-  line-height: 1.45;
-  min-height: 56px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.q-meta {
-  display: flex;
-  justify-content: space-between;
-  font-size: 13px;
-  color: #888;
-  margin-bottom: 8px;
-}
-.progress-bar {
-  height: 6px;
-  background: #eee;
-  border-radius: 10px;
-  overflow: hidden;
-  margin-bottom: 16px;
-}
-.progress-bar .fill {
-  height: 100%;
-  background: linear-gradient(90deg, #9a4dff, #f5c542);
-  border-radius: 10px;
-  width: 0%;
-  transition: width .3s ease;
-}
-.answers {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-.ans-btn {
-  border: none;
-  border-radius: 14px;
-  padding: 14px 10px;
-  font-size: 16px;
-  font-weight: 700;
-  cursor: pointer;
-  color: #3a2a10;
-  background: linear-gradient(180deg, #ffe566 0%, #f0b820 100%);
-  box-shadow: 0 4px 0 #c99210, 0 6px 12px rgba(0,0,0,.15);
-  transition: transform .1s, box-shadow .1s;
-  min-height: 52px;
-}
-.ans-btn:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 #c99210, 0 2px 6px rgba(0,0,0,.15);
-}
-.ans-btn.unknown {
-  background: linear-gradient(180deg, #e8e0f8, #c8b8e0);
-  color: #4a3a6a;
-  box-shadow: 0 4px 0 #9a88b8, 0 6px 12px rgba(0,0,0,.12);
-}
-.ans-btn.full {
-  grid-column: 1 / -1;
-}
-.primary-btn {
-  display: block;
-  width: 100%;
-  border: none;
-  border-radius: 16px;
-  padding: 16px;
-  font-size: 18px;
-  font-weight: 800;
-  cursor: pointer;
-  color: #3a2a10;
-  background: linear-gradient(180deg, #ffe566 0%, #f0b820 100%);
-  box-shadow: 0 5px 0 #c99210, 0 8px 16px rgba(0,0,0,.2);
-  margin-top: 8px;
-}
-.primary-btn:active {
-  transform: translateY(4px);
-  box-shadow: 0 1px 0 #c99210;
-}
-.secondary-btn {
-  display: block;
-  width: 100%;
-  border: 2px solid #ddd;
-  border-radius: 14px;
-  padding: 13px;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  background: #f8f5ff;
-  color: #5a4a7a;
-  margin-top: 10px;
-}
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-top: 18px;
-}
-.stat {
-  background: #f5f0ff;
-  border-radius: 14px;
-  padding: 12px 8px;
-  text-align: center;
-}
-.stat b {
-  display: block;
-  font-size: 20px;
-  color: #7b3fa0;
-}
-.stat span {
-  font-size: 11px;
-  color: #888;
-}
-.result-photo {
-  width: 110px;
-  height: 110px;
-  border-radius: 16px;
-  object-fit: cover;
-  margin: 0 auto 12px;
-  display: block;
-  box-shadow: 0 6px 20px rgba(0,0,0,.25);
-  border: 3px solid #fff;
-  background: #eee;
-}
-.result-name {
-  text-align: center;
-  font-size: 24px;
-  font-weight: 800;
-  color: #1a1030;
-  margin-bottom: 4px;
-}
-.result-desc {
-  text-align: center;
-  color: #666;
-  font-size: 14px;
-  margin-bottom: 16px;
-}
-.confidence {
-  text-align: center;
-  font-size: 13px;
-  color: #7b3fa0;
-  font-weight: 600;
-  margin-bottom: 12px;
-}
-.dots {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin: 20px 0;
-}
-.dots span {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #c8b0e8;
-  animation: bounce 1.2s infinite ease-in-out;
-}
-.dots span:nth-child(2) { animation-delay: .15s; }
-.dots span:nth-child(3) { animation-delay: .3s; }
-@keyframes bounce {
-  0%, 80%, 100% { transform: scale(0.7); opacity: .5; }
-  40% { transform: scale(1.2); opacity: 1; }
-}
-.hide { display: none !important; }
-.cats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: center;
-  margin-bottom: 16px;
-}
-.cat-chip {
-  border: 1.5px solid #ddd;
-  background: #faf8ff;
-  border-radius: 20px;
-  padding: 7px 14px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #5a4a7a;
-  cursor: pointer;
-}
-.cat-chip.active {
-  background: #7b3fa0;
-  color: #fff;
-  border-color: #7b3fa0;
-}
-.footer-note {
-  text-align: center;
-  font-size: 11px;
-  color: #aaa;
-  margin-top: 16px;
-}
-.toolbar {
-  display: flex;
-  gap: 10px;
-  margin-top: 14px;
-}
-.toolbar button {
-  flex: 1;
-  border: 1.5px solid #ddd;
-  background: #f8f5ff;
-  border-radius: 12px;
-  padding: 11px;
-  font-size: 14px;
-  font-weight: 600;
-  color: #5a4a7a;
-  cursor: pointer;
-}
+:root{--bg:#0f3d3e;--card:#fffdf5;--ink:#132a2b;--gold:#f2b632;box-sizing:border-box}
+*{box-sizing:inherit;margin:0;padding:0}
+body{font-family:Tahoma,system-ui,sans-serif;background:var(--bg);color:#fff;min-height:100vh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+header{display:flex;justify-content:space-between;padding:14px;font-weight:bold}
+select,header button{background:#fff2;color:#fff;border:0;border-radius:12px;padding:6px 10px}
+select option{color:#000}
+#owl{flex:1;display:grid;place-items:center;font-size:110px;min-height:170px}
+main{background:var(--card);color:var(--ink);border-radius:26px 26px 0 0;padding:22px 16px calc(24px + env(safe-area-inset-bottom));text-align:center}
+h2{font-size:21px;line-height:1.5;margin-bottom:14px}
+p{color:#567;margin-bottom:12px}
+main button,input{width:100%;border:0;border-radius:14px;padding:14px;font:bold 16px Tahoma,sans-serif;margin-top:9px}
+main button{background:var(--gold);color:var(--ink);cursor:pointer}
+main button.alt{background:#e4eeec}
+input{border:2px solid #cdd}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 9px}
+.grid button:first-child{grid-column:1/-1}
 </style>
 </head>
 <body>
-
-<header class="header">
-  <div class="brand">✦ GENIUS AI</div>
-  <div class="header-right">
-    <select class="lang" id="lang">
-      <option value="ar">العربية</option>
-      <option value="en">English</option>
-      <option value="fr">Français</option>
-    </select>
-    <button class="icon-btn" id="homeBtn" title="Home">🏠</button>
-  </div>
-</header>
-
-<div class="genie-area" id="genieArea">
-  <div class="stars"></div>
-  <div class="moon"></div>
-  <div class="genie-wrap" id="genieWrap">
-    <svg class="genie-svg" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">
-      <path d="M100 230 Q70 200 85 170 Q100 145 100 130" fill="none" stroke="#5b9bd5" stroke-width="18" stroke-linecap="round" opacity=".7"/>
-      <path d="M100 230 Q130 195 115 165 Q100 140 100 130" fill="none" stroke="#7eb8e8" stroke-width="14" stroke-linecap="round" opacity=".5"/>
-      <ellipse cx="100" cy="145" rx="48" ry="55" fill="#4a9fd4"/>
-      <path d="M55 130 Q50 160 60 180 Q80 200 100 205 Q120 200 140 180 Q150 160 145 130 Z" fill="#3d8fc4"/>
-      <path d="M75 115 Q100 125 125 115 L130 155 Q100 170 70 155 Z" fill="#f0a830"/>
-      <path d="M88 120 L100 155 L112 120" fill="none" stroke="#c88820" stroke-width="2"/>
-      <ellipse cx="58" cy="130" rx="16" ry="28" fill="#4a9fd4" transform="rotate(-25 58 130)"/>
-      <ellipse cx="142" cy="130" rx="16" ry="28" fill="#4a9fd4" transform="rotate(25 142 130)"/>
-      <ellipse cx="78" cy="155" rx="14" ry="11" fill="#f5d0a0"/>
-      <ellipse cx="122" cy="155" rx="14" ry="11" fill="#f5d0a0"/>
-      <ellipse cx="100" cy="78" rx="42" ry="46" fill="#f5d0a0"/>
-      <ellipse cx="58" cy="78" rx="10" ry="14" fill="#f0c090"/>
-      <ellipse cx="142" cy="78" rx="10" ry="14" fill="#f0c090"/>
-      <ellipse cx="100" cy="48" rx="48" ry="28" fill="#f5f5f5"/>
-      <path d="M55 50 Q100 25 145 50 Q140 65 100 68 Q60 65 55 50" fill="#eee"/>
-      <ellipse cx="100" cy="42" rx="20" ry="12" fill="#f8f8f8"/>
-      <circle cx="100" cy="38" r="9" fill="#f0a020"/>
-      <circle cx="100" cy="38" r="5" fill="#ffd060"/>
-      <path d="M130 35 Q155 10 148 40 Q140 55 130 45" fill="#e05030"/>
-      <path d="M78 75 Q88 70 95 75" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round"/>
-      <path d="M105 75 Q112 70 122 75" fill="none" stroke="#333" stroke-width="2.5" stroke-linecap="round"/>
-      <path d="M85 92 Q100 100 115 92" fill="none" stroke="#4a3020" stroke-width="3.5" stroke-linecap="round"/>
-      <path d="M95 102 Q100 112 105 102" fill="#4a3020"/>
-      <path d="M90 98 Q100 105 110 98" fill="none" stroke="#c07060" stroke-width="2" stroke-linecap="round"/>
-      <path d="M75 65 Q85 60 95 66" fill="none" stroke="#5a3a20" stroke-width="2.5" stroke-linecap="round"/>
-      <path d="M105 66 Q115 60 125 65" fill="none" stroke="#5a3a20" stroke-width="2.5" stroke-linecap="round"/>
-    </svg>
-  </div>
-</div>
-<!-- ========== HOME ========== -->
-<section class="card" id="home">
-  <h2 id="homeTitle">أنا أفكر بـ...</h2>
-  <p class="subtitle" id="homeSub">فكّر في أي شخصية حقيقية أو خيالية، وأجب عن أسئلتي لأكتشفها!</p>
-  
-  <div class="cats" id="categories"></div>
-  
-  <button class="primary-btn" id="startBtn">ابدأ اللعب</button>
-  <button class="secondary-btn" id="howBtn">كيف تلعب؟</button>
-  
-  <div class="stats">
-    <div class="stat"><b id="statPlayed">0</b><span id="lblPlayed">جولات</span></div>
-    <div class="stat"><b id="statWins">0</b><span id="lblWins">تخمينات صحيحة</span></div>
-    <div class="stat"><b id="statTotal">0</b><span id="lblTotal">شخصيات</span></div>
-  </div>
-  <p class="footer-note">نسخة تجريبية — قاعدة بيانات محلية محدودة</p>
-</section>
-
-<!-- ========== GAME ========== -->
-<section class="card hide" id="game">
-  <div class="q-meta">
-    <span id="qNum">سؤال 1</span>
-    <span id="remaining">...</span>
-  </div>
-  <div class="progress-bar"><div class="fill" id="bar"></div></div>
-  
-  <div class="question-text" id="question">هل الشخصية ذكر؟</div>
-  
-  <div class="answers five" id="answers"></div>
-  
-  <div class="toolbar">
-    <button id="backBtn">رجوع</button>
-    <button id="quitBtn">إنهاء</button>
-  </div>
-</section>
-
-<!-- ========== THINKING ========== -->
-<section class="card hide" id="thinking">
-  <div class="dots"><span></span><span></span><span></span></div>
-  <p class="subtitle" style="margin-top:8px" id="thinkText">أفكر قليلاً...</p>
-</section>
-
-<!-- ========== RESULT ========== -->
-<section class="card hide" id="result">
-  <p class="confidence" id="confText">أعتقد أنني أعرف!</p>
-  <img class="result-photo hide" id="resultImg" alt="">
-  <div class="result-name" id="resultName">—</div>
-  <div class="result-desc" id="resultDesc"></div>
-  
-  <p style="text-align:center;margin-bottom:14px;font-weight:700;color:#333" id="isThis">هل هذه الشخصية؟</p>
-  
-  <div class="answers">
-    <button class="ans-btn yes" id="yesGuess">نعم</button>
-    <button class="ans-btn no" id="noGuess">لا</button>
-  </div>
-  
-  <button class="secondary-btn" id="playAgain" style="margin-top:14px">العب من جديد</button>
-</section>
-
-<!-- ========== HOW TO ========== -->
-<section class="card hide" id="howto">
-  <h2>كيف تلعب؟</h2>
-  <p class="subtitle" style="text-align:right;line-height:1.7">
-    1. فكّر في شخصية (مشهور، شخصية كرتونية، لاعب كرة قدم...)<br>
-    2. أجب عن أسئلتي بـ نعم / لا / من الممكن / الظاهر لا / أنا لا أعلم<br>
-    3. كلما أجبت بدقة أكثر، كلما اقتربت من التخمين الصحيح<br><br>
-    <strong>ملاحظة:</strong> هذه نسخة تجريبية بقاعدة بيانات صغيرة. النسخة الرسمية (Akinator) تحتوي على مئات الآلاف من الشخصيات.
-  </p>
-  <button class="primary-btn" id="backHome">رجوع</button>
-</section>
-
+<header><span>GENIUS AI</span><span>
+<select id="lang" aria-label="Language"><option value="0">العربية</option><option value="1">English</option><option value="2">Français</option></select>
+<button id="home" aria-label="Home">🏠</button></span></header>
+<div id="owl">🦉</div>
+<main id="box"></main>
 <script>
-const Q = [
-  ["male", "هل الشخصية ذكر؟", "Is the character male?", "Le personnage est-il un homme ?"],
-  ["real", "هل الشخصية حقيقية (موجودة في الواقع)؟", "Is the character real (exists in real life)?", "Le personnage est-il réel ?"],
-  ["alive", "هل الشخصية لا تزال على قيد الحياة؟", "Is the character still alive?", "Le personnage est-il encore en vie ?"],
-  ["famous", "هل الشخصية مشهورة عالمياً؟", "Is the character world-famous?", "Le personnage est-il mondialement connu ?"],
-  ["sports", "هل الشخصية مرتبطة بالرياضة؟", "Is the character related to sports?", "Le personnage est-il lié au sport ?"],
-  ["football", "هل هو لاعب كرة قدم؟", "Is he a football (soccer) player?", "Est-ce un footballeur ?"],
-  ["actor", "هل الشخصية ممثل أو ممثلة؟", "Is the character an actor/actress?", "Le personnage est-il acteur/actrice ?"],
-  ["singer", "هل الشخصية مغني أو مغنية؟", "Is the character a singer?", "Le personnage est-il chanteur ?"],
-  ["fictional", "هل الشخصية خيالية (من فيلم أو مسلسل أو أنمي)؟", "Is the character fictional?", "Le personnage est-il fictif ?"],
-  ["anime", "هل الشخصية من الأنمي أو المانغا؟", "Is the character from anime/manga?", "Le personnage vient-il d'un anime/manga ?"],
-  ["superhero", "هل الشخصية بطل خارق؟", "Is the character a superhero?", "Le personnage est-il un super-héros ?"],
-  ["marvel", "هل الشخصية من عالم مارفل؟", "Is the character from Marvel?", "Le personnage vient-il de Marvel ?"],
-  ["disney", "هل الشخصية من ديزني؟", "Is the character from Disney?", "Le personnage vient-il de Disney ?"],
-  ["game", "هل الشخصية من ألعاب الفيديو؟", "Is the character from video games?", "Le personnage vient-il d'un jeu vidéo ?"],
-  ["cartoon", "هل الشخصية كرتونية؟", "Is the character a cartoon character?", "Le personnage est-il un dessin animé ?"],
-  ["politician", "هل الشخصية سياسية؟", "Is the character a politician?", "Le personnage est-il un politicien ?"],
-  ["scientist", "هل الشخصية عالم أو عالمة؟", "Is the character a scientist?", "Le personnage est-il un scientifique ?"],
-  ["arab", "هل الشخصية عربية أو من الشرق الأوسط؟", "Is the character Arab or from the Middle East?", "Le personnage est-il arabe ou du Moyen-Orient ?"],
-  ["young", "هل الشخصية شابة (أقل من 40 سنة تقريباً)؟", "Is the character young (under \~40)?", "Le personnage est-il jeune ?"],
-  ["old", "هل الشخصية كبيرة في السن؟", "Is the character elderly?", "Le personnage est-il âgé ?"],
-  ["rich", "هل الشخصية معروفة بثرائها؟", "Is the character known for being rich?", "Le personnage est-il connu pour sa richesse ?"],
-  ["fighter", "هل الشخصية مقاتلة أو محاربة؟", "Is the character a fighter/warrior?", "Le personnage est-il un combattant ?"],
-  ["funny", "هل الشخصية كوميدية أو مضحكة؟", "Is the character comedic/funny?", "Le personnage est-il comique ?"],
-  ["dark", "هل الشخصية شريرة أو مظلمة؟", "Is the character evil or dark?", "Le personnage est-il maléfique ?"],
-  ["smart", "هل الشخصية معروفة بذكائها؟", "Is the character known for intelligence?", "Le personnage est-il connu pour son intelligence ?"],
-  ["musician", "هل الشخصية موسيقي أو عازف؟", "Is the character a musician?", "Le personnage est-il musicien ?"],
-  ["athlete", "هل الشخصية رياضي محترف؟", "Is the character a professional athlete?", "Le personnage est-il un athlète professionnel ?"],
-  ["youtuber", "هل الشخصية يوتيوبر أو مؤثر على السوشيال ميديا؟", "Is the character a YouTuber or influencer?", "Le personnage est-il YouTuber ou influenceur ?"],
-  ["footballer_port", "هل هو برتغالي؟", "Is he Portuguese?", "Est-il portugais ?"],
-  ["footballer_arg", "هل هو أرجنتيني؟", "Is he Argentinian?", "Est-il argentin ?"],
-];
-
-const C = [
-  ["Cristiano Ronaldo","كريستيانو رونالدو","Cristiano Ronaldo","sports",["male","real","alive","famous","sports","football","athlete","footballer_port","rich"]],
-  ["Lionel Messi","ليونيل ميسي","Lionel Messi","sports",["male","real","alive","famous","sports","football","athlete","footballer_arg","rich"]],
-  ["Neymar","نيمار","Neymar","sports",["male","real","alive","famous","sports","football","athlete","rich"]],
-  ["Kylian Mbappé","كيليان مبابي","Kylian Mbappé","sports",["male","real","alive","famous","sports","football","athlete","young","rich"]],
-  ["Mohamed Salah","محمد صلاح","Mohamed Salah","sports",["male","real","alive","famous","sports","football","athlete","arab","rich"]],
-  ["Albert Einstein","ألبرت أينشتاين","Albert Einstein","science",["male","real","famous","scientist","smart","old"]],
-  ["Isaac Newton","إسحاق نيوتن","Isaac Newton","science",["male","real","famous","scientist","smart"]],
-  ["Stephen Hawking","ستيفن هوكينغ","Stephen Hawking","science",["male","real","famous","scientist","smart"]],
-  ["Marie Curie","ماري كوري","Marie Curie","science",["real","famous","scientist","smart"]],
-  ["Elon Musk","إيلون ماسك","Elon Musk","tech",["male","real","alive","famous","rich","smart"]],
-  ["Bill Gates","بيل غيتس","Bill Gates","tech",["male","real","alive","famous","rich","smart"]],
-  ["Mark Zuckerberg","مارك زوكربيرغ","Mark Zuckerberg","tech",["male","real","alive","famous","rich"]],
-  ["Taylor Swift","تايلور سويفت","Taylor Swift","music",["real","alive","famous","singer","musician","rich","young"]],
-  ["Beyoncé","بيونسيه","Beyoncé","music",["real","alive","famous","singer","musician","rich"]],
-  ["Michael Jackson","مايكل جاكسون","Michael Jackson","music",["male","real","famous","singer","musician"]],
-  ["The Weeknd","ذا ويكند","The Weeknd","music",["male","real","alive","famous","singer","musician"]],
-  ["Ariana Grande","أريانا غراندي","Ariana Grande","music",["real","alive","famous","singer","young"]],
-  ["Tom Cruise","توم كروز","Tom Cruise","movies",["male","real","alive","famous","actor"]],
-  ["Leonardo DiCaprio","ليوناردو دي كابريو","Leonardo DiCaprio","movies",["male","real","alive","famous","actor"]],
-  ["Robert Downey Jr.","روبرت داوني جونيور","Robert Downey Jr.","movies",["male","real","alive","famous","actor"]],
-  ["Scarlett Johansson","سكارليت جوهانسون","Scarlett Johansson","movies",["real","alive","famous","actor"]],
-  ["Dwayne Johnson","دواين جونسون","Dwayne Johnson","movies",["male","real","alive","famous","actor","athlete"]],
-  ["Keanu Reeves","كيانو ريفز","Keanu Reeves","movies",["male","real","alive","famous","actor"]],
-  ["Brad Pitt","براد بيت","Brad Pitt","movies",["male","real","alive","famous","actor"]],
-  ["Angelina Jolie","أنجلينا جولي","Angelina Jolie","movies",["real","alive","famous","actor"]],
-  ["Iron Man","أيرون مان","Iron Man","comics",["male","fictional","superhero","marvel","smart","rich","fighter"]],
-  ["Spider-Man","سبايدرمان","Spider-Man","comics",["male","fictional","superhero","marvel","young","fighter"]],
-  ["Batman","باتمان","Batman","comics",["male","fictional","superhero","smart","rich","fighter","dark"]],
-  ["Superman","سوبرمان","Superman","comics",["male","fictional","superhero","fighter"]],
-  ["Wonder Woman","وندر وومان","Wonder Woman","comics",["fictional","superhero","fighter"]],
-  ["Joker","الجوكر","Joker","comics",["male","fictional","dark","funny"]],
-  ["Thanos","ثانوس","Thanos","comics",["male","fictional","marvel","dark","fighter"]],
-  ["Naruto","ناروتو","Naruto","anime",["male","fictional","anime","fighter","young"]],
-  ["Goku","غوكو","Goku","anime",["male","fictional","anime","fighter"]],
-  ["Luffy","لوفي","Luffy","anime",["male","fictional","anime","fighter","funny"]],
-  ["Sasuke","ساسكي","Sasuke","anime",["male","fictional","anime","fighter","dark"]],
-  ["Mikasa","ميكاسا","Mikasa","anime",["fictional","anime","fighter"]],
-  ["Light Yagami","لايت ياغامي","Light Yagami","anime",["male","fictional","anime","smart","dark"]],
-  ["Mario","ماريو","Mario","game",["male","fictional","game","cartoon"]],
-  ["Sonic","سونيك","Sonic","game",["male","fictional","game","cartoon"]],
-  ["Pikachu","بيكاتشو","Pikachu","game",["fictional","game","cartoon"]],
-  ["Link","لينك","Link","game",["male","fictional","game","fighter"]],
-  ["Master Chief","ماستر تشيف","Master Chief","game",["male","fictional","game","fighter"]],
-  ["Lara Croft","لارا كروفت","Lara Croft","game",["fictional","game","fighter"]],
-  ["SpongeBob","سبونج بوب","SpongeBob","cartoon",["male","fictional","cartoon","funny"]],
-  ["Mickey Mouse","ميكي ماوس","Mickey Mouse","cartoon",["male","fictional","cartoon","disney"]],
-  ["Elsa","إلسا","Elsa","cartoon",["fictional","disney","cartoon"]],
-  ["Shrek","شريك","Shrek","movies",["male","fictional","funny"]],
-  ["Harry Potter","هاري بوتر","Harry Potter","movies",["male","fictional","young","smart"]],
-  ["Hermione Granger","هيرميون","Hermione Granger","movies",["fictional","young","smart"]],
-  ["Darth Vader","دارث فيدر","Darth Vader","movies",["male","fictional","dark","fighter"]],
-  ["Yoda","يودا","Yoda","movies",["male","fictional","smart"]],
-  ["Sherlock Holmes","شيرلوك هولمز","Sherlock Holmes","movies",["male","fictional","smart"]],
-  ["James Bond","جيمس بوند","James Bond","movies",["male","fictional","fighter"]],
-  ["Donald Trump","دونالد ترامب","Donald Trump","politics",["male","real","alive","famous","politician","rich"]],
-  ["Vladimir Putin","فلاديمير بوتين","Vladimir Putin","politics",["male","real","alive","famous","politician"]],
-  ["Barack Obama","باراك أوباما","Barack Obama","politics",["male","real","alive","famous","politician"]],
-  ["Joe Biden","جو بايدن","Joe Biden","politics",["male","real","alive","famous","politician","old"]],
-  ["Napoleon","نابليون","Napoléon","history",["male","real","famous","politician","fighter"]],
-  ["Cleopatra","كليوباترا","Cléopâtre","history",["real","famous","politician"]],
-  ["Pele","بيليه","Pelé","sports",["male","real","famous","sports","football","athlete"]],
-  ["Diego Maradona","دييغو مارادونا","Diego Maradona","sports",["male","real","famous","sports","football","athlete","footballer_arg"]],
-  ["Usain Bolt","يوسين بولت","Usain Bolt","sports",["male","real","alive","famous","sports","athlete"]],
-  ["Serena Williams","سيرينا ويليامز","Serena Williams","sports",["real","alive","famous","sports","athlete"]],
-  ["Michael Jordan","مايكل جوردان","Michael Jordan","sports",["male","real","alive","famous","sports","athlete"]],
-  ["MrBeast","مستر بيست","MrBeast","youtube",["male","real","alive","famous","youtuber","rich","young"]],
-  ["PewDiePie","بيودي باي","PewDiePie","youtube",["male","real","alive","famous","youtuber"]],
-  ["Mia Khalifa","ميا خليفة","Mia Khalifa","other",["real","alive","famous","arab"]],
-  ["Kim Kardashian","كيم كارداشيان","Kim Kardashian","other",["real","alive","famous","rich"]],
-  ["Oprah Winfrey","أوبرا وينفري","Oprah Winfrey","other",["real","alive","famous","rich"]],
-  ["Steve Jobs","ستيف جوبز","Steve Jobs","tech",["male","real","famous","smart","rich"]],
-  ["Nikola Tesla","نيكولا تيسلا","Nikola Tesla","science",["male","real","famous","scientist","smart"]],
-  ["William Shakespeare","ويليام شكسبير","William Shakespeare","history",["male","real","famous","smart"]],
-  ["Leonardo da Vinci","ليوناردو دا فينشي","Léonard de Vinci","history",["male","real","famous","scientist","smart"]],
-  ["Vegeta","فيجيتا","Vegeta","anime",["male","fictional","anime","fighter","dark"]],
-  ["Ichigo","إيتشيغو","Ichigo","anime",["male","fictional","anime","fighter"]],
-  ["Eren Yeager","إيرين ييغر","Eren Yeager","anime",["male","fictional","anime","fighter","dark"]],
-  ["Gojo Satoru","غوجو ساتورو","Gojo Satoru","anime",["male","fictional","anime","fighter","smart"]],
-  ["Deadpool","ديدبول","Deadpool","comics",["male","fictional","superhero","marvel","funny","fighter"]],
-  ["Wolverine","وولفرين","Wolverine","comics",["male","fictional","superhero","marvel","fighter"]],
-  ["Captain America","كابتن أمريكا","Captain America","comics",["male","fictional","superhero","marvel","fighter"]],
-  ["Thor","ثور","Thor","comics",["male","fictional","superhero","marvel","fighter"]],
-  ["Black Panther","بلاك بانثر","Black Panther","comics",["male","fictional","superhero","marvel","fighter"]],
-  ["Hulk","هالك","Hulk","comics",["male","fictional","superhero","marvel","fighter"]],
-  ["John Cena","جون سينا","John Cena","sports",["male","real","alive","famous","athlete","fighter"]],
-  ["Vin Diesel","فين ديزل","Vin Diesel","movies",["male","real","alive","famous","actor"]],
-  ["Jason Statham","جيسون ستاثام","Jason Statham","movies",["male","real","alive","famous","actor","fighter"]],
-  ["Chris Hemsworth","كريس هيمسورث","Chris Hemsworth","movies",["male","real","alive","famous","actor"]],
-  ["Zendaya","زيندايا","Zendaya","movies",["real","alive","famous","actor","young"]],
-  ["Timothée Chalamet","تيموثي شالاميه","Timothée Chalamet","movies",["male","real","alive","famous","actor","young"]],
-  ["Ronaldo Nazário","رونالدو نازاريو","Ronaldo Nazário","sports",["male","real","alive","famous","sports","football","athlete"]],
-  ["Zinedine Zidane","زين الدين زيدان","Zinedine Zidane","sports",["male","real","alive","famous","sports","football","athlete"]],
-  ["David Beckham","ديفيد بيكهام","David Beckham","sports",["male","real","alive","famous","sports","football","athlete"]],
-  ["Rafael Nadal","رافايل نادال","Rafael Nadal","sports",["male","real","alive","famous","sports","athlete"]],
-  ["Roger Federer","روجر فيدرر","Roger Federer","sports",["male","real","alive","famous","sports","athlete"]],
-  ["Lewis Hamilton","لويس هاميلتون","Lewis Hamilton","sports",["male","real","alive","famous","sports","athlete","rich"]],
-  ["Abedi Pele","أبيدي بيليه","Abedi Pelé","sports",["male","real","alive","famous","sports","football","athlete"]],
-].map((x,i)=>({
-  id: "c"+i, en: x[0], ar: x[1], fr: x[2], cat: x[3], tags: new Set(x[4])
-}));
-
-const T = {
-  ar: {
-    homeTitle: "أنا أفكر بـ...", homeSub: "فكّر في أي شخصية حقيقية أو خيالية، وأجب عن أسئلتي لأكتشفها!",
-    start: "ابدأ اللعب", how: "كيف تلعب؟", played: "جولات", wins: "تخمينات صحيحة", total: "شخصيات",
-    q: "سؤال", left: "متبقية", yes: "نعم", no: "لا", probably: "من الممكن", unlikely: "الظاهر لا", unknown: "أنا لا أعلم",
-    think: "أفكر قليلاً...", conf: "أعتقد أنني أعرف!", isThis: "هل هذه الشخصية؟", playAgain: "العب من جديد",
-    back: "رجوع", quit: "إنهاء", all: "الكل", sports: "رياضة", movies: "أفلام", anime: "أنمي", game: "ألعاب", music: "موسيقى", other: "أخرى",
-  },
-  en: {
-    homeTitle: "I think of...", homeSub: "Think of any real or fictional character, answer my questions and I'll try to guess!",
-    start: "Start playing", how: "How to play?", played: "Games", wins: "Correct guesses", total: "Characters",
-    q: "Question", left: "left", yes: "Yes", no: "No", probably: "Probably", unlikely: "Probably not", unknown: "I don't know",
-    think: "Thinking...", conf: "I think I know!", isThis: "Is this the character?", playAgain: "Play again",
-    back: "Back", quit: "Quit", all: "All", sports: "Sports", movies: "Movies", anime: "Anime", game: "Games", music: "Music", other: "Other",
-  },
-  fr: {
-    homeTitle: "Je pense à...", homeSub: "Pensez à un personnage réel ou fictif, répondez à mes questions et j'essaierai de le deviner !",
-    start: "Commencer", how: "Comment jouer ?", played: "Parties", wins: "Bonnes réponses", total: "Personnages",
-    q: "Question", left: "restants", yes: "Oui", no: "Non", probably: "Probablement", unlikely: "Probablement pas", unknown: "Je ne sais pas",
-    think: "Je réfléchis...", conf: "Je crois savoir !", isThis: "Est-ce ce personnage ?", playAgain: "Rejouer",
-    back: "Retour", quit: "Quitter", all: "Tous", sports: "Sport", movies: "Films", anime: "Anime", game: "Jeux", music: "Musique", other: "Autre",
-  }
-};
-
-let lang = "ar", filter = "all", candidates = [], answers = {}, stack = [], currentQ = null;
-let DB = [...C];
-const $ = id => document.getElementById(id);
-const t = () => T[lang];
-const qText = q => lang === "ar" ? q[1] : lang === "fr" ? q[3] : q[2];
-const cName = c => lang === "ar" ? c.ar : lang === "fr" ? c.fr : c.en;
-
-function show(id) {
-  ["home","game","thinking","result","howto"].forEach(x => $(x).classList.toggle("hide", x !== id));
-  const wrap = $("genieWrap");
-  wrap.className = "genie-wrap";
-  if (id === "thinking") wrap.classList.add("thinking");
-  if (id === "result") wrap.classList.add("happy");
-  if (id === "game") wrap.classList.add("confident");
+// tag|العربية|English|Français
+const Q=`male|هل هو ذكر؟|Is it male?|Est-ce un homme ?
+real|هل هو شخص حقيقي؟|A real person?|Une personne réelle ?
+alive|هل هو على قيد الحياة؟|Still alive?|Encore en vie ?
+sport|هل هو رياضي؟|An athlete?|Un sportif ?
+foot|هل يلعب كرة القدم؟|A footballer?|Un footballeur ?
+actor|هل هو ممثل؟|An actor?|Un acteur ?
+singer|هل هو مغني؟|A singer?|Un chanteur ?
+science|هل هو عالم؟|A scientist?|Un scientifique ?
+tech|هل هو معروف في التكنولوجيا؟|Known for tech?|Connu dans la tech ?
+politics|هل هو سياسي أو حاكم؟|A politician or ruler?|Un politicien ou dirigeant ?
+web|هل هو صانع محتوى؟|A content creator?|Un créateur de contenu ?
+arab|هل هو عربي؟|Arab?|Arabe ?
+usa|هل هو أمريكي؟|American?|Américain ?
+eur|هل هو أوروبي؟|European?|Européen ?
+young|هل هو شاب (أقل من 35)؟|Young (under 35)?|Jeune (moins de 35 ans) ?
+anime|هل هو من الأنمي؟|From anime?|D’un anime ?
+hero|هل هو بطل خارق؟|A superhero?|Un super-héros ?
+marvel|هل هو من مارفل؟|From Marvel?|De Marvel ?
+game|هل هو من ألعاب الفيديو؟|From a video game?|D’un jeu vidéo ?
+toon|هل هو شخصية مرسومة؟|A drawn character?|Un personnage dessiné ?
+evil|هل هو شرير؟|A villain?|Un méchant ?
+fight|هل يقاتل؟|Does it fight?|Il combat ?
+funny|هل هو مضحك؟|Is it funny?|Est-il drôle ?
+animal|هل هو حيوان أو مخلوق؟|An animal or creature?|Un animal ou une créature ?
+magic|هل عنده قوى أو سحر؟|Has powers or magic?|Des pouvoirs ou de la magie ?
+rich|هل هو معروف بالمال؟|Known for wealth?|Connu pour sa richesse ?`.split("\n").map(l=>l.split("|"));
+const BASE=`كريستيانو رونالدو|Cristiano Ronaldo|male real alive sport foot eur rich
+ليونيل ميسي|Lionel Messi|male real alive sport foot rich
+كيليان مبابي|Kylian Mbappé|male real alive sport foot eur young rich
+محمد صلاح|Mohamed Salah|male real alive sport foot arab
+رياض محرز|Riyad Mahrez|male real alive sport foot arab eur
+زين الدين زيدان|Zinedine Zidane|male real alive sport foot eur
+مارادونا|Maradona|male real sport foot
+مايكل جوردان|Michael Jordan|male real alive sport usa rich
+سيرينا ويليامز|Serena Williams|real alive sport usa
+ألبرت أينشتاين|Albert Einstein|male real science eur usa
+إسحاق نيوتن|Isaac Newton|male real science eur
+ماري كوري|Marie Curie|real science eur
+ابن سينا|Avicenna|male real science
+إيلون ماسك|Elon Musk|male real alive tech usa rich
+ستيف جوبز|Steve Jobs|male real tech usa rich
+تايلور سويفت|Taylor Swift|real alive singer usa rich
+مايكل جاكسون|Michael Jackson|male real singer usa rich
+فيروز|Fairuz|real alive singer arab
+أم كلثوم|Umm Kulthum|real singer arab
+الشاب خالد|Cheb Khaled|male real alive singer arab
+توم كروز|Tom Cruise|male real alive actor usa
+ليوناردو دي كابريو|Leonardo DiCaprio|male real alive actor usa rich
+عادل إمام|Adel Imam|male real alive actor arab funny
+زيندايا|Zendaya|real alive actor singer usa young
+دواين جونسون|Dwayne Johnson|male real alive actor sport fight usa
+دونالد ترامب|Donald Trump|male real alive politics usa rich
+باراك أوباما|Barack Obama|male real alive politics usa
+الأمير عبد القادر|Emir Abdelkader|male real politics arab fight
+كليوباترا|Cleopatra|real politics
+نابليون|Napoleon|male real politics eur fight
+مستر بيست|MrBeast|male real alive web usa young rich
+بيودي باي|PewDiePie|male real alive web eur funny
+أيرون مان|Iron Man|male hero marvel usa fight rich tech
+سبايدرمان|Spider-Man|male hero marvel usa fight young magic funny
+باتمان|Batman|male hero usa fight rich
+سوبرمان|Superman|male hero usa fight magic
+وندر وومان|Wonder Woman|hero fight magic
+الجوكر|Joker|male evil funny
+ثانوس|Thanos|male marvel evil fight magic animal
+ناروتو|Naruto|male anime toon fight magic young funny
+غوكو|Goku|male anime toon fight magic funny
+لوفي|Luffy|male anime toon fight magic young funny rich
+ساسكي|Sasuke|male anime toon fight magic young evil
+ميكاسا|Mikasa|anime toon fight young
+المحقق كونان|Detective Conan|male anime toon young
+غرندايزر|Grendizer|anime toon hero fight
+ماريو|Mario|male game toon fight funny
+سونيك|Sonic|male game toon animal young
+بيكاتشو|Pikachu|game toon anime animal magic fight
+لارا كروفت|Lara Croft|game fight eur rich
+سبونج بوب|SpongeBob|male toon animal funny young
+ميكي ماوس|Mickey Mouse|male toon animal funny usa
+إلسا|Elsa|toon magic young
+توم (توم وجيري)|Tom the cat|male toon animal funny evil
+هاري بوتر|Harry Potter|male magic young eur
+شريك|Shrek|male toon animal funny fight
+دارث فيدر|Darth Vader|male evil fight magic
+شيرلوك هولمز|Sherlock Holmes|male eur
+علاء الدين|Aladdin|male toon arab young`.split("\n").map(l=>{const[a,e,t]=l.split("|");return{a,e,t:t.split(" ")}});
+const UI=[
+["فكّر في شخصية وأنا نخمّنها","ابدأ","نعم","لا","ممكن","الظاهر لا","ما نعرفش","رجوع","هل تفكر في","لعبة جديدة","ما عرفتهاش! شكون هي؟","اكتب الاسم","علّمني","شكراً، تعلمتها","ربحت!","سؤال"],
+["Think of a character and I’ll guess it","Start","Yes","No","Probably","Probably not","Don’t know","Back","Are you thinking of","New game","You beat me! Who was it?","Type the name","Teach me","Thanks, learned it","Got it!","Question"],
+["Pensez à un personnage, je le devine","Commencer","Oui","Non","Probablement","Plutôt non","Je ne sais pas","Retour","Pensez-vous à","Nouvelle partie","Vous avez gagné ! Qui était-ce ?","Écrivez le nom","Apprenez-moi","Merci, c’est appris","Trouvé !","Question"]];
+const $=id=>document.getElementById(id);
+let L=0,ans={},hist=[],out=[],tries=0;
+const load=()=>{try{return JSON.parse(localStorage.getItem("learned"))||[]}catch{return[]}};
+const all=()=>{const m=new Map(BASE.map(c=>[c.a,c]));load().forEach(c=>m.set(c.a,c));return[...m.values()]};
+const name=c=>L?c.e:c.a;
+function ranked(){
+  const r=all().filter(c=>!out.includes(c.a)).map(c=>{
+    let p=1;
+    for(const k in ans){const v=ans[k];if(v)p*=.05+.95*(1-Math.abs(v-(c.t.includes(k)?1:-1))/2)**2}
+    return{c,p}});
+  const s=r.reduce((n,x)=>n+x.p,0);
+  r.forEach(x=>x.p/=s);
+  return r.sort((a,b)=>b.p-a.p);
 }
-
-function updateHome() {
-  const s = JSON.parse(localStorage.getItem("geniusStats") || '{"played":0,"wins":0}');
-  $("statPlayed").textContent = s.played;
-  $("statWins").textContent = s.wins;
-  $("statTotal").textContent = DB.length;
-  const txt = t();
-  $("homeTitle").textContent = txt.homeTitle;
-  $("homeSub").textContent = txt.homeSub;
-  $("startBtn").textContent = txt.start;
-  $("howBtn").textContent = txt.how;
-  $("lblPlayed").textContent = txt.played;
-  $("lblWins").textContent = txt.wins;
-  $("lblTotal").textContent = txt.total;
-  const cats = [
-    {id:"all", label: txt.all}, {id:"sports", label: txt.sports}, {id:"movies", label: txt.movies},
-    {id:"anime", label: txt.anime}, {id:"game", label: txt.game}, {id:"music", label: txt.music},
-  ];
-  $("categories").innerHTML = "";
-  cats.forEach(c => {
-    const b = document.createElement("button");
-    b.className = "cat-chip" + (filter === c.id ? " active" : "");
-    b.textContent = c.label;
-    b.onclick = () => { filter = c.id; updateHome(); };
-    $("categories").appendChild(b);
-  });
+function best(r){
+  let q=null,d=.49;
+  for(const x of Q){if(x[0]in ans)continue;
+    const y=r.reduce((n,i)=>n+(i.c.t.includes(x[0])?i.p:0),0);
+    if(Math.abs(y-.5)<d){d=Math.abs(y-.5);q=x}}
+  return q;
 }
-
-function score(c) {
-  let sum = 0;
-  for (const [k, v] of Object.entries(answers)) {
-    if (v === null) continue;
-    
+function view(title,buttons,owl="🦉",cls=""){
+  $("owl").textContent=owl;
+  const box=$("box"),h=document.createElement("h2"),g=document.createElement("div");
+  h.textContent=title;g.className=cls;box.replaceChildren(h,g);
+  buttons.forEach(([label,fn,alt])=>{const b=document.createElement("button");b.textContent=label;b.onclick=fn;if(alt)b.className="alt";g.append(b)});
+}
+function home(){const u=UI[L];ans={};hist=[];out=[];tries=0;view(u[0],[[u[1],next]])}
+function next(){
+  const u=UI[L],r=ranked(),q=best(r),n=hist.length;
+  if(!r.length||tries>=3)return teach();
+  if(!q||n>=22||(r[0].p>.8&&n>=5))return guess(r[0].c);
+  const set=v=>()=>{ans[q[0]]=v;hist.push(q[0]);next()};
+  const b=[[u[2],set(1)],[u[3],set(-1)],[u[4],set(.5),1],[u[5],set(-.5),1],[u[6],set(0),1]];
+  if(n)b.push([u[7],()=>{delete ans[hist.pop()];next()},1]);
+  view(`${u[15]} ${n+1}: ${q[L+1]}`,b,"🤔","grid");
+}
+function guess(c){
+  const u=UI[L];
+  view(`${u[8]} ${name(c)}${L?"?":"؟"}`,[[u[2],()=>{learn(c.a,c.e);view(u[14],[[u[9],home]],"🎉")}],[u[3],()=>{out.push(c.a);tries++;next()},1]],"🧐");
+}
+function teach(){
+  const u=UI[L];
+  view(u[10],[[u[12],()=>{
+    const v=$("nm").value.trim();if(!v)return;
+    const old=all().find(c=>c.a===v||c.e.toLowerCase()===v.toLowerCase());
+    learn(old?old.a:v,old?old.e:v);view(u[13],[[u[9],home]],"📚")}],[u[9],home,1]],"😮");
+  const i=document.createElement("input");i.id="nm";i.placeholder=u[11];i.maxLength=60;
+  $("box").firstChild.after(i);
+}
+function learn(a,e){
+  const old=all().find(c=>c.a===a),t=new Set(old?old.t:[]);
+  for(const k in ans){if(ans[k]===1)t.add(k);if(ans[k]===-1)t.delete(k)}
+  try{localStorage.setItem("learned",JSON.stringify([...load().filter(c=>c.a!==a),{a,e,t:[...t]}]))}catch{}
+}
+$("lang").onchange=e=>{L=+e.target.value;document.documentElement.dir=L?"ltr":"rtl";document.documentElement.lang=["ar","en","fr"][L];home()};
+$("home").onclick=home;
+home();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>

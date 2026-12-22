@@ -1,229 +1,551 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f3d3e">
-<link rel="manifest" href="manifest.json">
-<title>GENIUS AI — البومة الحكيمة</title>
+<meta name="theme-color" content="#5b1457">
+<meta name="description" content="GENIUS AI — لعبة تخمين الشخصيات بالعربية والإنجليزية والفرنسية">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>GENIUS AI — المارد يخمّن</title>
 <style>
-:root{--bg:#0f3d3e;--card:#fffdf5;--ink:#132a2b;--gold:#f2b632;box-sizing:border-box}
-*{box-sizing:inherit;margin:0;padding:0}
-body{font-family:Tahoma,system-ui,sans-serif;background:var(--bg);color:#fff;min-height:100vh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
-header{display:flex;justify-content:space-between;padding:14px;font-weight:bold}
-select,header button{background:#fff2;color:#fff;border:0;border-radius:12px;padding:6px 10px}
-select option{color:#000}
-#owl{flex:1;display:grid;place-items:center;font-size:110px;min-height:170px}
-main{background:var(--card);color:var(--ink);border-radius:26px 26px 0 0;padding:22px 16px calc(24px + env(safe-area-inset-bottom));text-align:center}
-h2{font-size:21px;line-height:1.5;margin-bottom:14px}
-p{color:#567;margin-bottom:12px}
-main button,input{width:100%;border:0;border-radius:14px;padding:14px;font:bold 16px Tahoma,sans-serif;margin-top:9px}
-main button{background:var(--gold);color:var(--ink);cursor:pointer}
-main button.alt{background:#e4eeec}
-input{border:2px solid #cdd}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 9px}
-.grid button:first-child{grid-column:1/-1}
+:root{color-scheme:dark;--plum:#65135e;--deep:#300329;--pink:#a62d82;--gold:#ffd22d;--gold2:#e99b17;--cream:#fffdf8;--ink:#21142a;--muted:#766c78;--line:#eadfea;--safe-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Tahoma,Arial,sans-serif}
+body{background:#180218;color:white;overflow-x:hidden}
+button,select,input{font:inherit}
+button{cursor:pointer}
+.app{min-height:100svh;display:flex;flex-direction:column;max-width:760px;margin:auto;background:linear-gradient(180deg,#74185f 0%,#4e0a49 58%,#31002d 100%);position:relative;overflow:hidden}
+.topbar{height:58px;display:flex;align-items:center;justify-content:space-between;padding:8px 15px;z-index:3;background:#28032255;backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:900;letter-spacing:.6px}
+.brand-mark{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#ffdf58,#e59a12);color:#4a1743;font-size:21px;box-shadow:0 3px 0 #9b5e13}
+.tools{display:flex;align-items:center;gap:8px}
+.tool{border:1px solid #ffffff50;color:white;background:#ffffff18;border-radius:12px;min-height:36px;padding:6px 10px}
+.tool:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+select.tool option{color:#231426;background:white}
+.scene{position:relative;display:flex;flex:1;flex-direction:column;min-height:calc(100svh - 58px);padding-bottom:calc(15px + var(--safe-bottom))}
+.sky{position:absolute;inset:0 0 auto;height:58%;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 80%,#a92a78 0%,#70165f 48%,#4a0b48 100%)}
+.sky:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.6px),radial-gradient(#ffcde8 1px,transparent 1.7px);background-size:61px 57px,97px 83px;background-position:8px 10px,40px 23px;opacity:.7}
+.moon{position:absolute;left:7%;top:13%;font-size:clamp(55px,12vw,92px);color:#d68ab9;opacity:.72;text-shadow:0 0 20px #ed9dd1}
+.shadow-scene{position:absolute;left:-5%;right:-5%;bottom:-4px;height:37%;opacity:.45;background:
+radial-gradient(ellipse at 8% 95%,#240020 0 12%,transparent 12.5%),
+radial-gradient(ellipse at 26% 100%,#260020 0 15%,transparent 15.5%),
+radial-gradient(ellipse at 49% 96%,#260020 0 19%,transparent 19.5%),
+radial-gradient(ellipse at 78% 99%,#260020 0 15%,transparent 15.5%),
+radial-gradient(ellipse at 97% 96%,#260020 0 16%,transparent 16.5%)}
+.mascot-wrap{height:clamp(250px,43svh,430px);position:relative;z-index:1;display:grid;place-items:center;padding:6px 10px 0}
+.mascot{width:min(82vw,390px);height:100%;max-height:430px;filter:drop-shadow(0 14px 11px #21001e66)}
+.intro-copy{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:2px;color:#f7c9eb99;white-space:nowrap}
+.status{position:relative;z-index:2;display:flex;justify-content:center;gap:8px;min-height:27px;margin:-2px 0 10px}
+.pill{border-radius:30px;background:#ffffff20;border:1px solid #ffffff36;padding:5px 12px;font-size:11px;color:#fff4fb}
+.pill strong{color:#ffe16a}
+.card{position:relative;z-index:2;background:var(--cream);color:var(--ink);width:100%;padding:20px 17px 17px;text-align:center;box-shadow:0 -7px 26px #26002225;min-height:255px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.kicker{font-size:10px;letter-spacing:1.5px;color:#9a658b;font-weight:800;margin-bottom:8px}
+#prompt{font-size:clamp(21px,5.4vw,30px);line-height:1.45;margin:0 0 10px;font-weight:800;color:#211426}
+#subtitle{font-size:13px;line-height:1.6;color:var(--muted);margin:0 0 8px}
+.profile{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;margin:0 auto 7px}
+.profile img{width:112px;height:112px;object-fit:cover;border-radius:10px;border:3px solid #f2e4ed;box-shadow:0 4px 12px #32132b20;background:#f4e8ef}
+.profile .placeholder{width:112px;height:112px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(145deg,#f5d9ec,#e7d5f0);color:#8a4b83;font-size:50px;border:3px solid #f2e4ed}
+#candidate-name{font-size:24px;font-weight:800;color:#29172a;line-height:1.35}
+#candidate-desc{font-size:14px;color:#766477;min-height:20px}
+.copyright{font-family:Georgia,serif;font-size:13px;margin-top:11px;color:#322338}
+.answers{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:15px 18px 0}
+.answer{border:2px solid #a76510;border-bottom-width:5px;border-radius:15px;background:linear-gradient(180deg,#ffe86b 0%,#ffca25 72%,#eea916 100%);color:#452b14;min-height:57px;padding:12px 8px;font-size:19px;font-weight:900;text-shadow:0 1px #fff9;box-shadow:0 5px 12px #26002140, inset 0 2px #fff9;transition:transform .12s,filter .12s}
+.answer:active{transform:translateY(2px);filter:brightness(.96)}
+.answer.secondary{background:linear-gradient(180deg,#fffdfd,#f0e7f0);border-color:#cbb8cd;color:#513a55;border-bottom-width:3px;font-size:15px;min-height:46px}
+.answer.wide{grid-column:1/-1}
+.answer:disabled{opacity:.45;cursor:default}
+.card-actions{width:100%;display:flex;justify-content:center;gap:8px;margin-top:7px}
+.small-action{border:0;background:none;color:#87517d;text-decoration:underline;font-size:12px;padding:8px}
+.start-categories{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:10px 0 3px}
+.chip{background:#f4e9f2;border:1px solid #ead6e8;color:#704467;border-radius:30px;padding:8px 12px;font-size:12px}
+.chip.active{background:#6e1a62;color:white;border-color:#6e1a62}
+.answer-note{font-size:11px;color:#907f91;margin-top:9px}
+.footer{position:relative;z-index:2;text-align:center;color:#f3d9ef8c;font-size:10px;margin-top:auto;padding:13px 10px 0}
+.progress{height:5px;border-radius:5px;background:#ffffff25;overflow:hidden;width:min(190px,55vw);margin:0 auto 8px}
+.progress span{display:block;width:0;height:100%;background:#ffdb55;transition:width .2s}
+.hidden{display:none!important}
+.loading{display:inline-block;width:15px;height:15px;border:2px solid #b58aaa;border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-3px;margin-inline:5px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(min-width:600px){.app{min-height:900px}.scene{min-height:842px}.mascot-wrap{height:430px}.card{border-radius:20px;max-width:620px;margin:0 auto}.answers{max-width:620px;width:100%;margin:0 auto}.footer{padding-bottom:20px}}
+@media(max-height:700px){.mascot-wrap{height:33svh;min-height:205px}.card{min-height:220px;padding-top:13px;padding-bottom:12px}.profile img,.profile .placeholder{width:82px;height:82px}.answers{padding-top:10px}.answer{min-height:49px;padding:8px}.answer.secondary{min-height:40px}}
 </style>
 </head>
 <body>
-<header><span>GENIUS AI</span><span>
-<select id="lang" aria-label="Language"><option value="0">العربية</option><option value="1">English</option><option value="2">Français</option></select>
-<button id="home" aria-label="Home">🏠</button></span></header>
-<div id="owl">🦉</div>
-<main id="box"></main>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">✦</span><span>GENIUS AI</span></div>
+    <div class="tools">
+      <select class="tool" id="lang" aria-label="Language">
+        <option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option>
+      </select>
+      <button class="tool" id="sound" aria-label="Toggle sound" title="Sound">🔊</button>
+    </div>
+  </header>
+  <main class="scene">
+    <div class="sky"><div class="moon">☾</div><div class="shadow-scene"></div></div>
+    <div class="mascot-wrap">
+      <div class="intro-copy">THE GENIUS IS THINKING</div>
+      <svg class="mascot" viewBox="0 0 420 470" role="img" aria-label="رسم المارد">
+        <defs>
+          <linearGradient id="robe" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8ce0ff"/><stop offset="1" stop-color="#2875c1"/></linearGradient>
+          <linearGradient id="turban" x1="0" y1="0" x2="0.8" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c9d4e2"/></linearGradient>
+          <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd6a2"/><stop offset="1" stop-color="#d98c58"/></linearGradient>
+        </defs>
+        <path d="M67 455Q73 364 140 345L280 342Q358 368 363 455Z" fill="url(#robe)" stroke="#185b9c" stroke-width="5"/>
+        <path d="M153 341L181 313L246 313L277 344L245 382L180 382Z" fill="#e5a05c"/>
+        <path d="M112 192Q95 123 148 82Q202 27 293 77Q347 111 337 196L320 231L117 233Z" fill="url(#skin)" stroke="#70422f" stroke-width="5"/>
+        <path d="M110 139Q95 59 175 42Q244 1 316 49Q363 91 345 163Q326 122 294 112Q241 88 187 102Q142 108 110 139Z" fill="url(#turban)" stroke="#9aa8bb" stroke-width="6"/>
+        <path d="M112 137Q180 118 237 127Q283 127 335 168" fill="none" stroke="#fff" stroke-width="15" opacity=".9"/>
+        <path d="M170 57Q215 93 274 91" fill="none" stroke="#b4c1cf" stroke-width="5"/>
+        <path d="M300 69Q358 42 352 5Q391 51 350 93Z" fill="#e64b29" stroke="#a62a27" stroke-width="5"/>
+        <path d="M122 171Q149 148 178 164M223 158Q257 146 286 164" fill="none" stroke="#2c3854" stroke-width="12" stroke-linecap="round"/>
+        <path d="M133 184Q156 173 177 184M234 181Q258 172 278 184" fill="none" stroke="#33263a" stroke-width="5" stroke-linecap="round"/>
+        <path d="M194 181Q182 211 198 221Q208 226 218 214" fill="none" stroke="#a65e43" stroke-width="5" stroke-linecap="round"/>
+        <path d="M161 245Q212 278 271 241" fill="none" stroke="#603c40" stroke-width="7" stroke-linecap="round"/>
+        <path d="M183 253Q217 265 252 250" fill="none" stroke="#fff0df" stroke-width="3" stroke-linecap="round"/>
+        <path d="M103 365Q55 354 42 284Q40 266 58 255Q78 246 92 271L139 331" fill="url(#skin)" stroke="#70422f" stroke-width="5"/>
+        <path d="M316 360Q365 337 371 277Q374 258 394 265Q414 274 400 310Q385 376 343 404" fill="url(#skin)" stroke="#70422f" stroke-width="5"/>
+        <path d="M122 365Q178 335 211 347Q258 322 306 364L335 455H88Z" fill="url(#robe)" stroke="#185b9c" stroke-width="5"/>
+        <path d="M178 339L207 389L228 344L244 455H165Z" fill="#ffcf38" stroke="#d8881a" stroke-width="5"/>
+        <path d="M78 284Q127 274 170 302Q204 316 242 289Q263 277 279 293Q291 310 272 328Q238 359 192 340Q143 325 105 330" fill="none" stroke="url(#skin)" stroke-width="27" stroke-linecap="round"/>
+        <path d="M245 290Q259 268 267 237Q270 220 283 224Q295 229 289 247L282 283Q302 265 310 280Q317 294 300 308Q275 332 245 325" fill="url(#skin)" stroke="#70422f" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M158 68Q171 45 189 63Q196 81 177 91Q159 91 158 68Z" fill="#ffc02e" stroke="#d77c24" stroke-width="4"/>
+        <path d="M173 66L182 58L180 75Z" fill="#fff2a0"/>
+        <path d="M142 393Q192 419 265 396" fill="none" stroke="#b7eaff" stroke-width="7" opacity=".7"/>
+      </svg>
+    </div>
+    <div class="status">
+      <div class="pill" id="round-pill">جاهز للعب</div>
+      <div class="pill" id="online-pill">الشخصيات: <strong>محلية</strong></div>
+    </div>
+    <section class="card" id="card" aria-live="polite">
+      <div class="kicker" id="kicker">فكّر في أي شخصية</div>
+      <h1 id="prompt">هل أنت مستعد؟</h1>
+      <p id="subtitle">اختَر شخصية حقيقية أو خيالية، والمارد سيحاول معرفتها.</p>
+      <div id="profile" class="profile hidden"></div>
+      <div class="start-categories" id="categories"></div>
+      <div class="copyright" id="copy">GENIUS AI · لعبة تخمين الشخصيات</div>
+    </section>
+    <div class="answers" id="answers">
+      <button class="answer wide" id="start">ابدأ اللعب ✨</button>
+    </div>
+    <div class="footer">
+      <div class="progress"><span id="progress-bar"></span></div>
+      <span id="footnote">خمّن، تعلّم، واكتشف شخصيات جديدة</span>
+    </div>
+  </main>
+</div>
 <script>
-// tag|العربية|English|Français
-const Q=`male|هل هو ذكر؟|Is it male?|Est-ce un homme ?
-real|هل هو شخص حقيقي؟|A real person?|Une personne réelle ?
-alive|هل هو على قيد الحياة؟|Still alive?|Encore en vie ?
-sport|هل هو رياضي؟|An athlete?|Un sportif ?
-foot|هل يلعب كرة القدم؟|A footballer?|Un footballeur ?
-actor|هل هو ممثل؟|An actor?|Un acteur ?
-singer|هل هو مغني؟|A singer?|Un chanteur ?
-science|هل هو عالم؟|A scientist?|Un scientifique ?
-tech|هل هو معروف في التكنولوجيا؟|Known for tech?|Connu dans la tech ?
-politics|هل هو سياسي أو حاكم؟|A politician or ruler?|Un politicien ou dirigeant ?
-web|هل هو صانع محتوى؟|A content creator?|Un créateur de contenu ?
-arab|هل هو عربي؟|Arab?|Arabe ?
-usa|هل هو أمريكي؟|American?|Américain ?
-eur|هل هو أوروبي؟|European?|Européen ?
-young|هل هو شاب (أقل من 35)؟|Young (under 35)?|Jeune (moins de 35 ans) ?
-anime|هل هو من الأنمي؟|From anime?|D’un anime ?
-hero|هل هو بطل خارق؟|A superhero?|Un super-héros ?
-marvel|هل هو من مارفل؟|From Marvel?|De Marvel ?
-game|هل هو من ألعاب الفيديو؟|From a video game?|D’un jeu vidéo ?
-toon|هل هو شخصية مرسومة؟|A drawn character?|Un personnage dessiné ?
-evil|هل هو شرير؟|A villain?|Un méchant ?
-fight|هل يقاتل؟|Does it fight?|Il combat ?
-funny|هل هو مضحك؟|Is it funny?|Est-il drôle ?
-animal|هل هو حيوان أو مخلوق؟|An animal or creature?|Un animal ou une créature ?
-magic|هل عنده قوى أو سحر؟|Has powers or magic?|Des pouvoirs ou de la magie ?
-rich|هل هو معروف بالمال؟|Known for wealth?|Connu pour sa richesse ?
-adult|هل هو ممثل أفلام للكبار؟|An adult film performer?|Un acteur de films pour adultes ?
-dz|هل هو جزائري؟|Algerian?|Algérien ?
-egy|هل هو مصري؟|Egyptian?|Égyptien ?
-ma|هل هو مغربي؟|Moroccan?|Marocain ?
-fr|هل هو فرنسي؟|French?|Français ?
-br|هل هو برازيلي؟|Brazilian?|Brésilien ?
-uk|هل هو بريطاني؟|British?|Britannique ?
-old|هل ولد قبل 1970؟|Born before 1970?|Né avant 1970 ?`.split("\n").map(l=>l.split("|"));
-const BASE=`كريستيانو رونالدو|Cristiano Ronaldo|male real alive sport foot eur rich
-ليونيل ميسي|Lionel Messi|male real alive sport foot rich
-كيليان مبابي|Kylian Mbappé|male real alive sport foot eur young rich
-محمد صلاح|Mohamed Salah|male real alive sport foot arab egy
-رياض محرز|Riyad Mahrez|male real alive sport foot arab eur dz
-زين الدين زيدان|Zinedine Zidane|male real alive sport foot eur
-مارادونا|Maradona|male real sport foot
-مايكل جوردان|Michael Jordan|male real alive sport usa rich
-سيرينا ويليامز|Serena Williams|real alive sport usa
-ألبرت أينشتاين|Albert Einstein|male real science eur usa
-إسحاق نيوتن|Isaac Newton|male real science eur
-ماري كوري|Marie Curie|real science eur
-ابن سينا|Avicenna|male real science
-إيلون ماسك|Elon Musk|male real alive tech usa rich
-ستيف جوبز|Steve Jobs|male real tech usa rich
-تايلور سويفت|Taylor Swift|real alive singer usa rich
-مايكل جاكسون|Michael Jackson|male real singer usa rich
-فيروز|Fairuz|real alive singer arab
-أم كلثوم|Umm Kulthum|real singer arab egy old
-الشاب خالد|Cheb Khaled|male real alive singer arab dz old
-توم كروز|Tom Cruise|male real alive actor usa
-ليوناردو دي كابريو|Leonardo DiCaprio|male real alive actor usa rich
-عادل إمام|Adel Imam|male real alive actor arab funny egy old
-زيندايا|Zendaya|real alive actor singer usa young
-دواين جونسون|Dwayne Johnson|male real alive actor sport fight usa
-دونالد ترامب|Donald Trump|male real alive politics usa rich
-باراك أوباما|Barack Obama|male real alive politics usa
-الأمير عبد القادر|Emir Abdelkader|male real politics arab fight dz old
-كليوباترا|Cleopatra|real politics
-نابليون|Napoleon|male real politics eur fight
-مستر بيست|MrBeast|male real alive web usa young rich
-بيودي باي|PewDiePie|male real alive web eur funny
-أيرون مان|Iron Man|male hero marvel usa fight rich tech
-سبايدرمان|Spider-Man|male hero marvel usa fight young magic funny
-باتمان|Batman|male hero usa fight rich
-سوبرمان|Superman|male hero usa fight magic
-وندر وومان|Wonder Woman|hero fight magic
-الجوكر|Joker|male evil funny
-ثانوس|Thanos|male marvel evil fight magic animal
-ناروتو|Naruto|male anime toon fight magic young funny
-غوكو|Goku|male anime toon fight magic funny
-لوفي|Luffy|male anime toon fight magic young funny rich
-ساسكي|Sasuke|male anime toon fight magic young evil
-ميكاسا|Mikasa|anime toon fight young
-المحقق كونان|Detective Conan|male anime toon young
-غرندايزر|Grendizer|anime toon hero fight
-ماريو|Mario|male game toon fight funny
-سونيك|Sonic|male game toon fight animal young
-بيكاتشو|Pikachu|game toon anime animal magic fight
-لارا كروفت|Lara Croft|game fight eur rich
-سبونج بوب|SpongeBob|male toon animal funny young
-ميكي ماوس|Mickey Mouse|male toon animal funny usa
-إلسا|Elsa|toon magic young
-توم (توم وجيري)|Tom the cat|male toon animal funny evil
-هاري بوتر|Harry Potter|male magic young eur
-شريك|Shrek|male toon animal funny fight
-دارث فيدر|Darth Vader|male evil fight magic
-شيرلوك هولمز|Sherlock Holmes|male eur
-علاء الدين|Aladdin|male toon arab young`.split("\n").map(l=>{const[a,e,t]=l.split("|");return{a,e,t:t.split(" ")}});
-const UI=[
-["فكّر في شخصية وأنا نخمّنها","ابدأ","نعم","لا","ممكن","الظاهر لا","ما نعرفش","رجوع","هل تفكر في","لعبة جديدة","ما عرفتهاش! شكون هي؟","اكتب الاسم","علّمني","شكراً، تعلمتها","ربحت!","سؤال"],
-["Think of a character and I’ll guess it","Start","Yes","No","Probably","Probably not","Don’t know","Back","Are you thinking of","New game","You beat me! Who was it?","Type the name","Teach me","Thanks, learned it","Got it!","Question"],
-["Pensez à un personnage, je le devine","Commencer","Oui","Non","Probablement","Plutôt non","Je ne sais pas","Retour","Pensez-vous à","Nouvelle partie","Vous avez gagné ! Qui était-ce ?","Écrivez le nom","Apprenez-moi","Merci, c’est appris","Trouvé !","Question"]];
-const $=id=>document.getElementById(id);
-let L=0,ans={},hist=[],out=[],tries=0;
-const load=()=>{try{return JSON.parse(localStorage.getItem("learned"))||[]}catch{return[]}};
-const JOBS=[["Q937857","sport foot",70],["Q33999","actor",70],["Q10800557","actor",80],["Q177220","singer",60],["Q82955","politics",100],["Q901","science",60],["Q17125263","web",20],["Q488111","adult",15],["Q2066131","sport",70]];
-const LANDS={Q30:"usa",Q262:"dz arab",Q79:"egy arab",Q1028:"ma arab",Q948:"arab",Q851:"arab",Q822:"arab",Q858:"arab",Q796:"arab",Q142:"fr eur",Q155:"br",Q145:"uk eur",Q183:"eur",Q38:"eur",Q29:"eur",Q45:"eur"};
-let wiki=[];
-try{wiki=JSON.parse(localStorage.getItem("wiki3"))||[]}catch{}
-async function fetchJob([job,tags,min]){
-  const q=`SELECT ?p ?ar ?en ?s (SAMPLE(?g) AS ?G) (SAMPLE(?c) AS ?C) (SAMPLE(?b) AS ?B) (SAMPLE(?d) AS ?D) (SAMPLE(?i) AS ?I) WHERE{?p wdt:P106 wd:${job};wikibase:sitelinks ?s.FILTER(?s>${min})?p wdt:P31 wd:Q5;rdfs:label ?en.FILTER(LANG(?en)="en")OPTIONAL{?p rdfs:label ?ar.FILTER(LANG(?ar)="ar")}OPTIONAL{?p wdt:P21 ?g}OPTIONAL{?p wdt:P27 ?c}OPTIONAL{?p wdt:P569 ?b}OPTIONAL{?p wdt:P570 ?d}OPTIONAL{?p wdt:P18 ?i}}GROUP BY ?p ?ar ?en ?s ORDER BY DESC(?s) LIMIT 250`;
-  const res=await fetch("https://query.wikidata.org/sparql?format=json&query="+encodeURIComponent(q));
-  if(!res.ok)throw new Error(res.status);
-  return(await res.json()).results.bindings.map(x=>{
-    const v=k=>x[k]?x[k].value:"",t=["real",...tags.split(" ")];
-    const year=parseInt(v("B"));
-    if(v("G").endsWith("/Q6581097"))t.push("male");
-    if(!v("D")&&year>1925){t.push("alive");if(year>1991)t.push("young")}
-    if(year<1970)t.push("old");
-    const land=LANDS[v("C").split("/").pop()];if(land)t.push(...land.split(" "));
-    return{a:v("ar")||v("en"),e:v("en"),t,s:+v("s"),img:v("I").replace("http:","https:")+(v("I")?"?width=300":"")};
+'use strict';
+const $ = id => document.getElementById(id);
+const LANG = {
+ ar:{ready:'جاهز للعب',thinking:'المارد يفكر...',guessing:'أنا أفكر في...',start:'ابدأ اللعب ✨',again:'لعبة جديدة',yes:'نعم',no:'لا',probably:'غالباً',probablyNo:'غالباً لا',unknown:'لا أعرف',back:'رجوع',question:'السؤال',think:'فكّر في أي شخصية',intro:'اختَر شخصية حقيقية أو خيالية، والمارد سيحاول معرفتها.',win:'رائع! عرفتها 🎉',wrong:'لا بأس، سأحاول مرة أخرى.',lost:'لم أجدها هذه المرة!',tell:'علّمني من هي هذه الشخصية',name:'اكتب اسم الشخصية',save:'احفظ الشخصية',saved:'شكراً! سأحاول تذكّرها في المرات القادمة.',all:'الكل',real:'شخصيات حقيقية',anime:'أنمي',football:'كرة القدم',games:'ألعاب',film:'أفلام ومسلسلات',known:'الشخصيات المتاحة',online:'تم تحميل شخصيات إضافية',local:'قاعدة البداية',copy:'GENIUS AI · لعبة تخمين الشخصيات',footer:'خمّن، تعلّم، واكتشف شخصيات جديدة',desc:'شخصية من قاعدة GENIUS AI',correct:'هل هذه هي الشخصية التي تفكر فيها؟',choose:'اختَر نوع الشخصيات',plays:'عدد الأسئلة',noPhoto:'لا توجد صورة متاحة',allDone:'وصلنا لنهاية الأسئلة المتاحة.'},
+ en:{ready:'Ready to play',thinking:'The genie is thinking...',guessing:'I am thinking of...',start:'Start playing ✨',again:'New game',yes:'Yes',no:'No',probably:'Probably',probablyNo:'Probably not',unknown:"I don't know",back:'Back',question:'Question',think:'Think of any character',intro:'Choose a real or fictional character and the genie will try to guess.',win:'Amazing! I got it 🎉',wrong:"No problem, I'll try again.",lost:"I couldn't find it this time!",tell:'Teach me the character',name:'Enter character name',save:'Save character',saved:"Thanks! I'll try to remember it next time.",all:'All',real:'Real people',anime:'Anime',football:'Football',games:'Video games',film:'Movies & TV',known:'Available characters',online:'More characters loaded',local:'Starter database',copy:'GENIUS AI · Character guessing game',footer:'Guess, learn and discover new characters',desc:'A character in the GENIUS AI database',correct:'Is this the character you are thinking of?',choose:'Choose a character category',plays:'Questions asked',noPhoto:'No image available',allDone:'We reached the end of the available questions.'},
+ fr:{ready:'Prêt à jouer',thinking:'Le génie réfléchit...',guessing:'Je pense à...',start:'Commencer ✨',again:'Nouvelle partie',yes:'Oui',no:'Non',probably:'Probablement',probablyNo:'Probablement pas',unknown:'Je ne sais pas',back:'Retour',question:'Question',think:'Pensez à un personnage',intro:'Choisissez un personnage réel ou fictif et le génie va essayer de le deviner.',win:'Super ! J’ai trouvé 🎉',wrong:'Pas de souci, je réessaie.',lost:'Je ne l’ai pas trouvé cette fois !',tell:'Apprenez-moi ce personnage',name:'Nom du personnage',save:'Enregistrer',saved:'Merci ! Je vais essayer de m’en souvenir.',all:'Tout',real:'Personnes réelles',anime:'Anime',football:'Football',games:'Jeux vidéo',film:'Films et séries',known:'Personnages disponibles',online:'Personnages supplémentaires chargés',local:'Base initiale',copy:'GENIUS AI · Jeu de devinettes',footer:'Devinez, apprenez et découvrez',desc:'Personnage de la base GENIUS AI',correct:'Est-ce le personnage auquel vous pensez ?',choose:'Choisir une catégorie',plays:'Questions posées',noPhoto:'Aucune image disponible',allDone:'Nous avons atteint la fin des questions disponibles.'}
+};
+const QUESTIONS = [
+ ['real',['هل الشخصية حقيقية؟','Is this a real person?','Est-ce une personne réelle ?']],
+ ['male',['هل الشخصية ذكر؟','Is the character male?','Le personnage est-il un homme ?']],
+ ['female',['هل الشخصية أنثى؟','Is the character female?','Le personnage est-il une femme ?']],
+ ['alive',['هل ما زالت على قيد الحياة؟','Is this person still alive?','Cette personne est-elle encore en vie ?']],
+ ['sport',['هل هي شخصية رياضية؟','Are they an athlete?','Est-ce une personnalité sportive ?']],
+ ['football',['هل لها علاقة بكرة القدم؟','Are they associated with football?','Est-elle liée au football ?']],
+ ['basketball',['هل لها علاقة بكرة السلة؟','Are they associated with basketball?','Est-elle liée au basket ?']],
+ ['actor',['هل هي ممثلة أو ممثل؟','Are they an actor?','Est-ce un acteur ?']],
+ ['singer',['هل هي مغنية أو مغنٍ؟','Are they a singer?','Est-ce un chanteur ?']],
+ ['scientist',['هل هي عالمة أو عالم؟','Are they a scientist?','Est-ce un scientifique ?']],
+ ['tech',['هل اشتهرت في التكنولوجيا؟','Are they known for technology?','Est-elle connue dans la technologie ?']],
+ ['politics',['هل هي شخصية سياسية؟','Are they a political figure?','Est-ce une personnalité politique ?']],
+ ['creator',['هل هي صانعة محتوى؟','Are they a content creator?','Est-ce un créateur de contenu ?']],
+ ['arab',['هل الشخصية عربية؟','Are they Arab?','Est-elle arabe ?']],
+ ['moroccan',['هل هي مغربية؟','Are they Moroccan?','Est-elle marocaine ?']],
+ ['algerian',['هل هي جزائرية؟','Are they Algerian?','Est-elle algérienne ?']],
+ ['egyptian',['هل هي مصرية؟','Are they Egyptian?','Est-elle égyptienne ?']],
+ ['american',['هل هي أمريكية؟','Are they American?','Est-elle américaine ?']],
+ ['european',['هل هي أوروبية؟','Are they European?','Est-elle européenne ?']],
+ ['french',['هل هي فرنسية؟','Are they French?','Est-elle française ?']],
+ ['british',['هل هي بريطانية؟','Are they British?','Est-elle britannique ?']],
+ ['anime',['هل الشخصية من الأنمي؟','Is the character from anime?','Le personnage vient-il d’un anime ?']],
+ ['hero',['هل هي بطلة أو بطل؟','Are they a hero?','Est-ce un héros ?']],
+ ['marvel',['هل هي من عالم مارفل؟','Is the character from Marvel?','Le personnage vient-il de Marvel ?']],
+ ['dc',['هل هي من عالم DC؟','Is the character from DC?','Le personnage vient-il de DC ?']],
+ ['game',['هل الشخصية من لعبة فيديو؟','Is the character from a video game?','Le personnage vient-il d’un jeu vidéo ?']],
+ ['cartoon',['هل هي شخصية كرتونية؟','Is it a cartoon character?','Est-ce un personnage de dessin animé ?']],
+ ['villain',['هل هي شخصية شريرة؟','Is the character a villain?','Est-ce un méchant ?']],
+ ['magic',['هل تمتلك قوى خارقة أو سحراً؟','Does the character have magical or special powers?','Le personnage a-t-il des pouvoirs ?']],
+ ['funny',['هل تشتهر بالكوميديا؟','Are they known for comedy?','Est-ce un personnage comique ?']],
+ ['animal',['هل الشخصية حيوان أو مخلوق؟','Is the character an animal or creature?','Est-ce un animal ou une créature ?']],
+ ['rich',['هل تشتهر بالثراء؟','Are they known for being wealthy?','Est-elle connue pour sa richesse ?']],
+ ['movie',['هل ظهرت في فيلم؟','Did they appear in a movie?','Est-elle apparue dans un film ?']],
+ ['series',['هل ظهرت في مسلسل؟','Did they appear in a TV series?','Est-elle apparue dans une TV series ?']],
+ ['writer',['هل هي كاتبة أو كاتب؟','Are they a writer?','Est-ce un écrivain ?']],
+ ['music',['هل لها علاقة بالموسيقى؟','Are they involved in music?','Est-elle liée à la musique ?']],
+ ['old',['هل وُلدت قبل سنة 1970؟','Were they born before 1970?','Est-elle née avant 1970 ?']],
+ ['young',['هل وُلدت بعد سنة 1990؟','Were they born after 1990?','Est-elle née après 1990 ?']]
+];
+const QIDS = QUESTIONS.map(q=>q[0]);
+const make = (a,e,d,t,kind='fiction',pop=40)=>({id:e.toLowerCase().replace(/[^a-z0-9]+/g,'-'),a,e,d,t:t.split(' '),kind,pop,complete:true});
+const BASE = [
+make('كريستيانو رونالدو','Cristiano Ronaldo','لاعب كرة قدم برتغالي','real male alive sport football european rich', 'real',1000),
+make('ليونيل ميسي','Lionel Messi','لاعب كرة قدم أرجنتيني','real male alive sport football rich',1000),
+make('كيليان مبابي','Kylian Mbappé','لاعب كرة قدم فرنسي','real male alive sport football young rich',900),
+make('محمد صلاح','Mohamed Salah','لاعب كرة قدم مصري','real male alive sport football arab egyptian',800),
+make('رياض محرز','Riyad Mahrez','لاعب كرة قدم جزائري','real male alive sport football arab algerian',600),
+make('أشرف حكيمي','Achraf Hakimi','لاعب كرة قدم مغربي','real male alive sport football arab moroccan young',500),
+make('نيمار','Neymar','لاعب كرة قدم برازيلي','real male alive sport football young',800),
+make('زين الدين زيدان','Zinedine Zidane','لاعب ومدرب كرة قدم فرنسي','real male alive sport football european french',600),
+make('مارادونا','Diego Maradona','أسطورة كرة القدم الأرجنتينية','real male sport football',500),
+make('مايكل جوردان','Michael Jordan','لاعب كرة سلة أمريكي','real male alive sport basketball american rich',600),
+make('سيرينا ويليامز','Serena Williams','لاعبة تنس أمريكية','real female alive sport american',500),
+make('ألبرت أينشتاين','Albert Einstein','عالم فيزياء','real male scientist european old',900),
+make('إسحاق نيوتن','Isaac Newton','عالم فيزياء ورياضيات','real male scientist british old',700),
+make('ماري كوري','Marie Curie','عالمة فيزياء وكيمياء','real female scientist european old',600),
+make('ابن سينا','Avicenna','طبيب وفيلسوف','real male scientist arab old',400),
+make('إيلون ماسك','Elon Musk','رائد أعمال في التكنولوجيا','real male alive tech american rich',900),
+make('ستيف جوبز','Steve Jobs','مؤسس شركة آبل','real male tech american rich old',800),
+make('بيل غيتس','Bill Gates','رائد أعمال ومؤسس مايكروسوفت','real male alive tech american rich',800),
+make('تايلور سويفت','Taylor Swift','مغنية وكاتبة أغانٍ','real female alive singer music american rich',900),
+make('مايكل جاكسون','Michael Jackson','مغنٍ عالمي','real male singer music american old',900),
+make('فيروز','Fairuz','مغنية لبنانية','real female alive singer music arab',700),
+make('أم كلثوم','Umm Kulthum','مغنية مصرية','real female singer music arab egyptian old',700),
+make('الشاب خالد','Khaled','مغنٍ جزائري','real male alive singer music arab algerian',500),
+make('توم كروز','Tom Cruise','ممثل سينمائي','real male alive actor movie american',800),
+make('ليوناردو دي كابريو','Leonardo DiCaprio','ممثل سينمائي','real male alive actor movie american',900),
+make('عادل إمام','Adel Imam','ممثل كوميدي مصري','real male alive actor movie series arab egyptian funny',700),
+make('زيندايا','Zendaya','ممثلة ومغنية أمريكية','real female alive actor singer movie series american young',700),
+make('دواين جونسون','Dwayne Johnson','ممثل ومصارع سابق','real male alive actor sport movie american',800),
+make('مورغان فريمان','Morgan Freeman','ممثل أمريكي','real male alive actor movie american old',600),
+make('أنجلينا جولي','Angelina Jolie','ممثلة ومخرجة أمريكية','real female alive actor movie american',700),
+make('دونالد ترامب','Donald Trump','شخصية سياسية أمريكية','real male alive politics american rich old',900),
+make('باراك أوباما','Barack Obama','رئيس أمريكي سابق','real male alive politics american',800),
+make('نيلسون مانديلا','Nelson Mandela','قائد سياسي من جنوب أفريقيا','real male politics old',700),
+make('كليوباترا','Cleopatra','ملكة مصر القديمة','real female politics egyptian old',700),
+make('نابليون','Napoleon Bonaparte','قائد عسكري وإمبراطور فرنسي','real male politics european french old',700),
+make('مستر بيست','MrBeast','صانع محتوى على يوتيوب','real male alive creator american young rich',900),
+make('بيودي باي','PewDiePie','صانع محتوى وألعاب','real male alive creator european young funny game',700),
+make('مستر بين','Mr. Bean','شخصية كوميدية يؤديها روان أتكينسون','real male alive actor series movie british funny',800),
+make('آيرون مان','Iron Man','بطل خارق من مارفل','hero marvel male movie science tech rich',800),
+make('سبايدرمان','Spider-Man','بطل خارق من مارفل','hero marvel male movie young magic fight',900),
+make('باتمان','Batman','بطل خارق من DC','hero dc male movie rich fight',800),
+make('سوبرمان','Superman','بطل خارق من DC','hero dc male movie magic fight',800),
+make('وندر وومان','Wonder Woman','بطلة خارقة من DC','hero dc female movie magic fight',700),
+make('الجوكر','Joker','شخصية شريرة من عالم DC','dc male movie villain funny',800),
+make('ثانوس','Thanos','شخصية من مارفل','marvel male movie villain magic fight',800),
+make('ناروتو','Naruto Uzumaki','بطل أنمي ناروتو','anime male hero magic fight young',900),
+make('غوكو','Son Goku','بطل أنمي دراغون بول','anime male hero magic fight',1000),
+make('لوفي','Monkey D. Luffy','بطل أنمي ون بيس','anime male hero magic fight young funny',900),
+make('ساسكي','Sasuke Uchiha','شخصية من أنمي ناروتو','anime male magic fight young',800),
+make('ميكاسا','Mikasa Ackerman','شخصية من هجوم العمالقة','anime female hero fight',700),
+make('المحقق كونان','Conan Edogawa','محقق صغير من الأنمي','anime male cartoon young science',800),
+make('إيتاتشي','Itachi Uchiha','شخصية من ناروتو','anime male villain magic fight',700),
+make('تانجيرو','Tanjiro Kamado','بطل قاتل الشياطين','anime male hero fight young',700),
+make('نيزوكو','Nezuko Kamado','شخصية من قاتل الشياطين','anime female magic fight',700),
+make('غوجو ساتورو','Satoru Gojo','شخصية من جوجوتسو كايسن','anime male hero magic fight',800),
+make('إيرين ييغر','Eren Yeager','بطل هجوم العمالقة','anime male hero villain fight',800),
+make('غرندايزر','Grendizer','روبوت بطل من الأنمي','anime hero magic fight',600),
+make('ماريو','Mario','شخصية من ألعاب نينتندو','game male cartoon funny',900),
+make('سونيك','Sonic the Hedgehog','قنفذ سريع من ألعاب الفيديو','game cartoon animal hero',900),
+make('بيكاتشو','Pikachu','مخلوق من بوكيمون','anime game cartoon animal magic',1000),
+make('لارا كروفت','Lara Croft','بطلة سلسلة تومب رايدر','game female hero fight',800),
+make('كريتوس','Kratos','بطل لعبة God of War','game male hero fight',800),
+make('ماستر شيف','Master Chief','بطل سلسلة Halo','game male hero fight',700),
+make('سبونج بوب','SpongeBob SquarePants','شخصية كرتونية كوميدية','cartoon animal funny',900),
+make('ميكي ماوس','Mickey Mouse','شخصية ديزني الكرتونية','cartoon animal funny',1000),
+make('إلسا','Elsa','أميرة من فيلم Frozen','cartoon female magic movie',900),
+make('توم','Tom Cat','القط من توم وجيري','cartoon animal funny',800),
+make('جيري','Jerry Mouse','الفأر من توم وجيري','cartoon animal funny',800),
+make('شريك','Shrek','غول أخضر كوميدي','cartoon male animal funny movie',800),
+make('هاري بوتر','Harry Potter','بطل سلسلة الأفلام والروايات','movie series male magic young hero',1000),
+make('هيرميون غرينجر','Hermione Granger','شخصية من هاري بوتر','movie series female magic young hero',800),
+make('دارث فيدر','Darth Vader','شخصية من حرب النجوم','movie male villain magic',900),
+make('شيرلوك هولمز','Sherlock Holmes','محقق خيالي مشهور','movie series male science writer',900),
+make('علاء الدين','Aladdin','شخصية من قصص وأفلام ديزني','cartoon male movie magic arab young',800),
+make('والتر وايت','Walter White','شخصية من مسلسل Breaking Bad','series male villain science',900),
+make('دينيريس تارغاريان','Daenerys Targaryen','شخصية من Game of Thrones','series female magic hero',800),
+make('إليفن','Eleven','شخصية من Stranger Things','series female magic young hero',800),
+make('جون سنو','Jon Snow','شخصية من Game of Thrones','series male hero fight',800)
+];
+const OCC = {
+ Q937857:['sport','football'], Q3665646:['sport','basketball'],
+ Q33999:['actor','movie'], Q10800557:['actor','movie'],
+ Q177220:['singer','music'], Q82955:['politics'],
+ Q901:['scientist'], Q1622272:['tech'], Q17125263:['creator'],
+ Q1028181:['writer'], Q49757:['artist']
+};
+const COUNTRIES = {
+ Q1028:['moroccan','arab'],Q262:['algerian','arab'],Q79:['egyptian','arab'],
+ Q801:['arab'],Q796:['arab'],Q858:['arab'],Q822:['arab'],Q846:['arab'],
+ Q30:['american'],Q142:['french','european'],Q145:['british','european'],
+ Q155:['european'],Q183:['european'],Q38:['european'],Q29:['european'],
+ Q39:['european'],Q34:['european'],Q20:['european'],Q159:['european']
+};
+let language='ar', filterMode='all', answers={}, asked=[], eliminated=new Set(), current=null, game=false, questionCount=0, remote=[], learned=[], soundOn=true, audioCtx=null, onlineLoaded=false, onlineLoading=false, currentScreen='home';
+const t=key=>LANG[language][key]||key;
+function candidateList(){
+ const map=new Map();
+ [...BASE,...remote,...learned].forEach(c=>{
+   const id=norm(c.e||c.a);
+   if(!id)return;
+   if(!map.has(id))map.set(id,{...c,tags:[...(c.t||c.tags||[])],known:[...(c.known||[])],negative:[...(c.negative||[])]});
+   else{
+     const o=map.get(id);o.tags=[...new Set([...o.tags,...(c.t||c.tags||[])])];
+     o.known=[...new Set([...o.known,...(c.known||[])])];
+     o.negative=[...new Set([...o.negative,...(c.negative||[])])];
+     if(c.img&&!o.img)o.img=c.img;
+     if(c.d&&!o.d)o.d=c.d;
+   }
+ });
+ let list=[...map.values()];
+ if(filterMode==='real')list=list.filter(c=>stateOf(c,'real')===1);
+ if(filterMode==='anime')list=list.filter(c=>stateOf(c,'anime')===1);
+ if(filterMode==='football')list=list.filter(c=>stateOf(c,'football')===1);
+ if(filterMode==='games')list=list.filter(c=>stateOf(c,'game')===1);
+ if(filterMode==='film')list=list.filter(c=>stateOf(c,'movie')===1||stateOf(c,'series')===1||stateOf(c,'actor')===1);
+ return list.filter(c=>!eliminated.has(norm(c.e||c.a)));
+}
+function norm(s){return String(s||'').toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\u0600-\u06ff]/g,'')}
+function stateOf(c,key){
+ if((c.tags||c.t||[]).includes(key))return 1;
+ if((c.negative||[]).includes(key))return -1;
+ if(c.complete)return -1;
+ if((c.known||[]).includes(key))return -1;
+ return 0;
+}
+function likelihood(c,key,answer){
+ const s=stateOf(c,key);
+ if(answer===0)return 1;
+ if(s===0)return 1;
+ const agrees=(s===1);
+ const a=Math.abs(answer);
+ const base=a>.9?.91:.69;
+ const p=agrees?base:1-base;
+ return answer>0?p:1-p;
+}
+function posterior(){
+ const list=candidateList();
+ if(!list.length)return [];
+ const logs=list.map(c=>{
+   let score=Math.log(1+Math.min(1000,Math.max(1,c.pop||40))*.012);
+   for(const [key,val] of Object.entries(answers))score+=Math.log(Math.max(.000001,likelihood(c,key,val)));
+   return score;
+ });
+ const max=Math.max(...logs),exps=logs.map(x=>Math.exp(x-max)),sum=exps.reduce((a,b)=>a+b,0)||1;
+ return list.map((c,i)=>({c,p:exps[i]/sum})).sort((a,b)=>b.p-a.p);
+}
+function entropy(items){
+ let h=0;for(const x of items)if(x>0)h-=x*Math.log2(x);return h;
+}
+function chooseQuestion(ranked){
+ const remaining=QUESTIONS.filter(q=>!(q[0] in answers));
+ if(!remaining.length||!ranked.length)return null;
+ const currentH=entropy(ranked.map(x=>x.p));
+ let best=null,bestGain=-1;
+ for(const q of remaining){
+   const key=q[0];let py=0;
+   const yes=[],no=[];
+   ranked.forEach(({c,p})=>{
+     const s=stateOf(c,key),prob=s===1?.91:s===-1?.09:.5;
+     py+=p*prob;yes.push(p*prob);no.push(p*(1-prob));
+   });
+   const pn=1-py;
+   const hy=entropy(yes.map(x=>x/(py||1))),hn=entropy(no.map(x=>x/(pn||1)));
+   const gain=currentH-(py*hy+pn*hn);
+   if(gain>bestGain){bestGain=gain;best=q}
+ }
+ return bestGain>.0005?best:null;
+}
+function textQuestion(q){return q[1][language==='ar'?0:language==='en'?1:2]}
+function updateStatus(){
+ $('round-pill').textContent=game?(t('question')+' '+questionCount):t('ready');
+ $('online-pill').innerHTML=t('known')+': <strong>'+candidateList().length+'</strong>';
+ $('progress-bar').style.width=Math.min(100,questionCount/24*100)+'%';
+}
+function drawCategories(){
+ const el=$('categories');el.replaceChildren();
+ const choices=[['all','all'],['real','real'],['anime','anime'],['football','football'],['games','games'],['film','film']];
+ choices.forEach(([id,key])=>{
+  const b=document.createElement('button');b.className='chip'+(filterMode===id?' active':'');b.textContent=t(key);b.onclick=()=>{filterMode=id;drawCategories();updateStatus();playTone(580,.045)};el.append(b);
+ });
+}
+function renderButtons(items){
+ const wrap=$('answers');wrap.replaceChildren();
+ items.forEach(item=>{
+  const b=document.createElement('button');b.className='answer'+(item.secondary?' secondary':'')+(item.wide?' wide':'');
+  b.textContent=item.label;b.disabled=!!item.disabled;b.onclick=item.onClick;wrap.append(b);
+ });
+}
+function showHome(){
+ game=false;currentScreen='home';$('kicker').textContent='GENIUS AI';$('prompt').textContent=t('think');$('subtitle').textContent=t('intro');$('profile').classList.add('hidden');$('profile').replaceChildren();$('copy').textContent=t('copy');$('footnote').textContent=t('footer');$('round-pill').textContent=t('ready');drawCategories();updateStatus();
+ renderButtons([{label:t('start'),wide:true,onClick:startGame}]);
+}
+function startGame(){
+ unlockAudio();game=true;currentScreen='game';answers={};asked=[];eliminated=new Set();questionCount=0;playTone(660,.09);nextTurn();
+ if(!onlineLoaded&&!onlineLoading)loadOnline();
+}
+function nextTurn(){
+ if(!game)return;
+ const r=posterior();
+ updateStatus();
+ if(!r.length){showTeach();return}
+ const q=chooseQuestion(r);
+ const second=r[1]?.p||0;
+ if(questionCount>=24||!q||(questionCount>=7&&r[0].p>.60&&r[0].p>Math.max(.025,second)*2.7)){
+   makeGuess(r[0].c);return;
+ }
+ current=q;asked.push(q[0]);questionCount++;
+ $('kicker').textContent=t('thinking');$('prompt').textContent=textQuestion(q);$('subtitle').textContent=language==='ar'?'أجب حسب الشخصية التي تفكر فيها.':language==='en'?'Answer for the character you have in mind.':'Répondez selon le personnage auquel vous pensez.';
+ $('profile').classList.add('hidden');$('profile').replaceChildren();$('copy').textContent='GENIUS AI';
+ updateStatus();
+ const vals=[[1,t('yes')],[-1,t('no')],[.55,t('probably')],[-.55,t('probablyNo')],[0,t('unknown')]];
+ renderButtons(vals.map(([v,label])=>({label,secondary:v===0||Math.abs(v)===.55,onClick:()=>answer(v)})));
+}
+function answer(value){
+ if(!current||!game)return;
+ answers[current[0]]=value;playTone(value===1||value===.55?590:value===0?430:360,.05);current=null;nextTurn();
+}
+async function makeGuess(c){
+ currentScreen='guess';current=c;$('kicker').textContent=t('guessing');$('prompt').textContent=t('correct');$('subtitle').textContent='';$('profile').classList.remove('hidden');$('profile').replaceChildren();
+ const img=document.createElement('img');img.alt=c.e||c.a;img.className='hidden';
+ const placeholder=document.createElement('div');placeholder.className='placeholder';placeholder.textContent='✦';
+ const name=document.createElement('div');name.id='candidate-name';name.textContent=language==='ar'?(c.a||c.e):(c.e||c.a);
+ const desc=document.createElement('div');desc.id='candidate-desc';desc.textContent=c.d||t('desc');
+ $('profile').append(img,placeholder,name,desc);
+ $('copy').textContent=t('copy');updateStatus();
+ renderButtons([
+ {label:t('yes')+' ✓',wide:true,onClick:()=>finishWin()},
+ {label:t('no')+' ✕',secondary:true,onClick:()=>rejectGuess()},
+ {label:t('unknown'),secondary:true,onClick:()=>rejectGuess()}
+ ]);
+ const src=await getPhoto(c);
+ if(src&&currentScreen==='guess'&&current&&norm(current.e)===norm(c.e)){
+   img.onload=()=>{img.classList.remove('hidden');placeholder.classList.add('hidden')};
+   img.onerror=()=>{img.classList.add('hidden');placeholder.classList.remove('hidden')};
+   img.src=src;
+ }
+}
+function finishWin(){
+ game=false;currentScreen='win';playTone(720,.12);setTimeout(()=>playTone(930,.16),110);
+ $('kicker').textContent='GENIUS AI';$('prompt').textContent=t('win');$('subtitle').textContent=(current?.a||current?.e||'')+' ✨';$('copy').textContent=t('copy');$('profile').classList.add('hidden');
+ renderButtons([{label:t('again'),wide:true,onClick:showHome}]);current=null;
+}
+function rejectGuess(){
+ if(current)eliminated.add(norm(current.e||current.a));
+ current=null;playTone(310,.06);
+ const r=posterior();
+ if(!r.length){showTeach();return}
+ nextTurn();
+}
+function showTeach(){
+ game=false;currentScreen='teach';$('kicker').textContent='GENIUS AI';$('prompt').textContent=t('lost');$('subtitle').textContent=t('tell');$('profile').classList.add('hidden');$('copy').textContent=t('copy');
+ const input=document.createElement('input');input.id='new-character';input.maxLength=70;input.placeholder=t('name');input.autocomplete='off';input.style.cssText='width:min(100%,360px);border:1px solid #d9c4d8;border-radius:12px;padding:12px;margin:10px 0;color:#261b29;background:#fff';
+ $('profile').classList.remove('hidden');$('profile').replaceChildren(input);
+ renderButtons([
+ {label:t('save'),wide:true,onClick:saveLearned},
+ {label:t('again'),secondary:true,onClick:showHome}
+ ]);
+}
+function saveLearned(){
+ const input=$('new-character'),name=(input?.value||'').trim();if(!name){input?.focus();return}
+ const yes=[],no=[];
+ Object.entries(answers).forEach(([k,v])=>{if(v>0)yes.push(k);else if(v<0)no.push(k)});
+ const data={a:name,e:name,d:t('desc'),t:yes,negative:no,known:[...new Set([...yes,...no])],complete:false,kind:'learned',pop:10};
+ learned=learned.filter(c=>norm(c.e)!==norm(name));learned.push(data);
+ try{localStorage.setItem('genius-learned-v4',JSON.stringify(learned))}catch{}
+ $('prompt').textContent=t('saved');$('subtitle').textContent=name;$('profile').classList.add('hidden');renderButtons([{label:t('again'),wide:true,onClick:showHome}]);playTone(780,.1);
+}
+async function getPhoto(c){
+ if(c.img)return c.img;
+ const cached=photoCache[norm(c.e)];if(cached)return cached;
+ const title=c.e||c.a;
+ try{
+  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),6500);
+  const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title),{signal:controller.signal,headers:{'Accept':'application/json'}});
+  clearTimeout(timer);
+  if(r.ok){const j=await r.json();const src=j.thumbnail?.source||j.originalimage?.source||'';if(src){photoCache[norm(title)]=src;try{localStorage.setItem('genius-photo-cache-v4',JSON.stringify(photoCache))}catch{}return src}}
+ }catch(e){}
+ try{
+  const u='https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=480&titles='+encodeURIComponent(title);
+  const r=await fetch(u);if(r.ok){const j=await r.json();const pages=Object.values(j.query?.pages||{});const src=pages[0]?.thumbnail?.source||'';if(src){photoCache[norm(title)]=src;try{localStorage.setItem('genius-photo-cache-v4',JSON.stringify(photoCache))}catch{}return src}}
+ }catch(e){}
+ return '';
+}
+let photoCache={};
+try{photoCache=JSON.parse(localStorage.getItem('genius-photo-cache-v4')||'{}')}catch{}
+async function loadOnline(){
+ onlineLoading=true;$('online-pill').innerHTML='<span class="loading"></span>';
+ const occupations=Object.keys(OCC).map(id=>'wd:'+id).join(' ');
+ const query='SELECT DISTINCT ?person ?label ?arLabel ?occupation ?gender ?country ?birth ?death ?image ?links WHERE { VALUES ?occupation { '+occupations+' } ?person wdt:P31 wd:Q5; wdt:P106 ?occupation; wikibase:sitelinks ?links; rdfs:label ?label. FILTER(LANG(?label)="en"). FILTER(?links > 18). OPTIONAL { ?person rdfs:label ?arLabel. FILTER(LANG(?arLabel)="ar") } OPTIONAL { ?person wdt:P21 ?gender. } OPTIONAL { ?person wdt:P27 ?country. } OPTIONAL { ?person wdt:P569 ?birth. } OPTIONAL { ?person wdt:P570 ?death. } OPTIONAL { ?person wdt:P18 ?image. } } ORDER BY DESC(?links) LIMIT 320';
+ try{
+  const url='https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(query);
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),16000);
+  const res=await fetch(url,{signal:controller.signal,headers:{'Accept':'application/sparql-results+json'}});
+  clearTimeout(timer);if(!res.ok)throw Error('Wikidata '+res.status);
+  const json=await res.json(),map=new Map();
+  (json.results?.bindings||[]).forEach(row=>{
+    const val=k=>row[k]?.value||'';
+    const en=val('label'),id=val('person').split('/').pop();if(!en||!id)return;
+    if(!map.has(id))map.set(id,{id,a:val('arLabel')||en,e:en,d:'',t:['real'],known:['real'],negative:[],complete:false,kind:'real',pop:Number(val('links'))||20,img:val('image').replace(/^http:/,'https:')});
+    const c=map.get(id);
+    const occ=val('occupation').split('/').pop();
+    (OCC[occ]||[]).forEach(tag=>{c.t.push(tag)});
+    c.known.push(...['sport','football','basketball','actor','singer','scientist','tech','politics','creator','writer','artist']);
+    const gender=val('gender').split('/').pop();
+    if(gender==='Q6581097'){c.t.push('male');c.known.push('male','female')}
+    if(gender==='Q6581072'){c.t.push('female');c.known.push('male','female')}
+    const country=val('country').split('/').pop();
+    if(COUNTRIES[country]){c.t.push(...COUNTRIES[country]);c.known.push('arab','moroccan','algerian','egyptian','american','european','french','british')}
+    const birth=val('birth');if(birth){const y=Number(birth.slice(0,4));if(y<1970)c.t.push('old');if(y>1990)c.t.push('young');c.known.push('old','young')}
+    if(val('death')){c.known.push('alive')}else{c.t.push('alive');c.known.push('alive')}
   });
+  remote=[...map.values()].map(c=>({...c,t:[...new Set(c.t)],known:[...new Set(c.known)]}));
+  onlineLoaded=true;
+  try{localStorage.setItem('genius-online-v4',JSON.stringify(remote))}catch{}
+  $('online-pill').innerHTML=t('online')+': <strong>'+remote.length+'</strong>';
+ }catch(err){
+  $('online-pill').textContent=t('local');
+  console.warn('Extra character database could not be loaded',err);
+ }finally{onlineLoading=false;updateStatus()}
 }
-async function update(){
-  if(wiki.length)return;
-  const found=new Map();
-  for(const j of JOBS){
-    try{for(const c of await fetchJob(j)){const o=found.get(c.e);if(o)o.t=[...new Set([...o.t,...c.t])];else found.set(c.e,c)}}catch(e){console.warn(j[0],e)}
-    wiki=[...found.values()];
-  }
-  try{localStorage.setItem("wiki3",JSON.stringify(wiki))}catch{}
+function unlockAudio(){
+ try{
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio)return;
+  if(!audioCtx)audioCtx=new Audio();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+ }catch(e){}
 }
-async function photo(c){
-  if(c.img)return c.img;
-  try{const r=await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(c.e));
-    return(await r.json()).thumbnail?.source||""}catch{return""}
+function playTone(freq=520,duration=.06){
+ if(!soundOn)return;
+ try{
+  unlockAudio();if(!audioCtx)return;
+  const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+  osc.type='sine';osc.frequency.setValueAtTime(freq,audioCtx.currentTime);
+  gain.gain.setValueAtTime(.0001,audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.075,audioCtx.currentTime+.012);
+  gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+duration);
+  osc.connect(gain);gain.connect(audioCtx.destination);osc.start();osc.stop(audioCtx.currentTime+duration+.02);
+ }catch(e){}
 }
-const all=()=>{const m=new Map();[...wiki,...BASE].forEach(c=>{const o=m.get(c.e);m.set(c.e,o?{...o,...c,t:[...new Set([...o.t,...c.t])]}:c)});load().forEach(c=>m.set(c.e,{...m.get(c.e),...c}));return[...m.values()]};
-const name=c=>L?c.e:c.a;
-function ranked(){
-  const r=all().filter(c=>!out.includes(c.a)).map(c=>{
-    let p=Math.log((c.s||100)+2);
-    for(const k in ans){const v=ans[k];if(v)p*=.05+.95*(1-Math.abs(v-(c.t.includes(k)?1:-1))/2)**2}
-    return{c,p}});
-  const s=r.reduce((n,x)=>n+x.p,0);
-  r.forEach(x=>x.p/=s);
-  return r.sort((a,b)=>b.p-a.p);
-}
-function best(r){
-  let q=null,d=.49;
-  for(const x of Q){if(x[0]in ans)continue;
-    const y=r.reduce((n,i)=>n+(i.c.t.includes(x[0])?i.p:0),0);
-    if(Math.abs(y-.5)<d){d=Math.abs(y-.5);q=x}}
-  return q;
-}
-function view(title,buttons,owl="🦉",cls=""){
-  $("owl").textContent=owl;
-  const box=$("box"),h=document.createElement("h2"),g=document.createElement("div");
-  h.textContent=title;g.className=cls;box.replaceChildren(h,g);
-  buttons.forEach(([label,fn,alt])=>{const b=document.createElement("button");b.textContent=label;b.onclick=fn;if(alt)b.className="alt";g.append(b)});
-}
-function home(){const u=UI[L];ans={};hist=[];out=[];tries=0;view(u[0],[[u[1],next]])}
-function next(){
-  const u=UI[L],r=ranked(),q=best(r),n=hist.length;
-  if(!r.length||tries>=6)return teach();
-  if(!q||n>=25||(n>=8&&(r.length<2||r[0].p>4*r[1].p)))return guess(r[0].c);
-  const set=v=>()=>{ans[q[0]]=v;hist.push(q[0]);next()};
-  const b=[[u[2],set(1)],[u[3],set(-1)],[u[4],set(.5),1],[u[5],set(-.5),1],[u[6],set(0),1]];
-  if(n)b.push([u[7],()=>{delete ans[hist.pop()];next()},1]);
-  view(`${u[15]} ${n+1}: ${q[L+1]}`,b,"🤔","grid");
-}
-function guess(c){
-  const u=UI[L];
-  view(`${u[8]} ${name(c)}${L?"?":"؟"}`,[[u[2],()=>{learn(c.a,c.e);view(u[14],[[u[9],home]],"🎉")}],[u[3],()=>{out.push(c.a);tries++;next()},1]],"🧐");
-  const h=$("box").firstChild;
-  photo(c).then(src=>{if(!src||!h.isConnected)return;const i=new Image();i.src=src;i.alt=name(c);i.style.cssText="display:block;margin:10px auto;max-width:60%;max-height:220px;border-radius:14px";h.after(i)});
-}
-function teach(){
-  const u=UI[L];
-  view(u[10],[[u[12],()=>{
-    const v=$("nm").value.trim();if(!v)return;
-    const old=all().find(c=>c.a===v||c.e.toLowerCase()===v.toLowerCase());
-    learn(old?old.a:v,old?old.e:v);view(u[13],[[u[9],home]],"📚")}],[u[9],home,1]],"😮");
-  const i=document.createElement("input");i.id="nm";i.placeholder=u[11];i.maxLength=60;
-  $("box").firstChild.after(i);
-}
-function learn(a,e){
-  const old=all().find(c=>c.a===a),t=new Set(old?old.t:[]);
-  for(const k in ans){if(ans[k]===1)t.add(k);if(ans[k]===-1)t.delete(k)}
-  try{localStorage.setItem("learned",JSON.stringify([...load().filter(c=>c.e!==e),{a,e,t:[...t]}]))}catch{}
-}
-$("lang").onchange=e=>{L=+e.target.value;document.documentElement.dir=L?"ltr":"rtl";document.documentElement.lang=["ar","en","fr"][L];home()};
-$("home").onclick=home;
-home();
-update();
-if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+$('lang').addEventListener('change',e=>{
+ language=e.target.value;document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';
+ $('sound').textContent=soundOn?'🔊':'🔇';
+ if(currentScreen==='home')showHome();
+ else if(currentScreen==='game'&&current){$('prompt').textContent=textQuestion(current);updateStatus()}
+ else if(currentScreen==='game')nextTurn();
+ else if(currentScreen==='guess'&&current)makeGuess(current);
+ else if(currentScreen==='teach')showTeach();
+});
+$('sound').addEventListener('click',()=>{
+ soundOn=!soundOn;$('sound').textContent=soundOn?'🔊':'🔇';$('sound').title=soundOn?'Sound on':'Sound off';if(soundOn){unlockAudio();playTone(700,.08)}
+});
+$('footnote').textContent=t('footer');
+try{learned=JSON.parse(localStorage.getItem('genius-learned-v4')||'[]')}catch{learned=[]}
+try{remote=JSON.parse(localStorage.getItem('genius-online-v4')||'[]')}catch{remote=[]}
+if(remote.length)onlineLoaded=true;
+$('lang').value=language;
+showHome();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('SW unavailable',err)));
 </script>
 </body>
 </html>

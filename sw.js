@@ -1,4 +1,4 @@
-const CACHE_NAME = "genius-akinator-v7";
+const CACHE_NAME = "genius-akinator-v8";
 const CORE_FILES = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", event => {

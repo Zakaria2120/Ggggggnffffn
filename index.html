@@ -203,7 +203,7 @@ const QUESTIONS = [
  ['young',['هل وُلدت بعد سنة 1990؟','Were they born after 1990?','Est-elle née après 1990 ?']]
 ];
 const QIDS = QUESTIONS.map(q=>q[0]);
-const make = (a,e,d,t,kind='fiction',pop=40)=>({id:e.toLowerCase().replace(/[^a-z0-9]+/g,'-'),a,e,d,t:t.split(' '),kind,pop,complete:true});
+const make = (a,e,d,t,kind='fiction',pop=40)=>({id:e.toLowerCase().replace(/[^a-z0-9]+/g,'-'),a,e,d,t:t.split(' '),kind,pop,complete:false});
 const BASE = [
 make('كريستيانو رونالدو','Cristiano Ronaldo','لاعب كرة قدم برتغالي','real male alive sport football european rich', 'real',1000),
 make('ليونيل ميسي','Lionel Messi','لاعب كرة قدم أرجنتيني','real male alive sport football rich',1000),
@@ -289,7 +289,12 @@ const OCC = {
  Q33999:['actor','movie'], Q10800557:['actor','movie'],
  Q177220:['singer','music'], Q82955:['politics'],
  Q901:['scientist'], Q1622272:['tech'], Q17125263:['creator'],
- Q1028181:['writer'], Q49757:['artist']
+ Q1028181:['writer'], Q49757:['artist'],
+ Q2526255:['actor','movie'], Q3282637:['actor','series'], Q2059704:['actor','movie'],
+ Q33999:['actor','movie'], Q10798782:['actor','series'], Q482980:['sport'],
+ Q11338576:['sport'], Q15981151:['creator'], Q639669:['creator'],
+ Q183945:['director','movie'], Q28389:['director','movie'], Q947873:['model'],
+ Q6625963:['comedian','actor'], Q177220:['singer','music'], Q488205:['writer']
 };
 const COUNTRIES = {
  Q1028:['moroccan','arab'],Q262:['algerian','arab'],Q79:['egyptian','arab'],
@@ -403,6 +408,7 @@ function renderButtons(items){
  });
 }
 function showHome(){
+ if(!onlineLoaded&&!onlineLoading)loadOnline();
  game=false;currentScreen='home';$('kicker').textContent='GENIUS AI';$('prompt').textContent=t('think');$('subtitle').textContent=t('intro');$('profile').classList.add('hidden');$('profile').replaceChildren();$('copy').textContent=t('copy');$('footnote').textContent=t('footer');$('round-pill').textContent=t('ready');drawCategories();updateStatus();
  renderButtons([{label:t('start'),wide:true,onClick:startGame}]);
 }
@@ -492,7 +498,7 @@ async function getPhoto(c){
   if(r.ok){const j=await r.json();const src=j.thumbnail?.source||j.originalimage?.source||'';if(src){photoCache[norm(title)]=src;try{localStorage.setItem('genius-photo-cache-v4',JSON.stringify(photoCache))}catch{}return src}}
  }catch(e){}
  try{
-  const u='https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=480&titles='+encodeURIComponent(title);
+  const u='https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch='+encodeURIComponent(title)+'&gsrlimit=1&prop=pageimages&piprop=thumbnail&pithumbsize=480';
   const r=await fetch(u);if(r.ok){const j=await r.json();const pages=Object.values(j.query?.pages||{});const src=pages[0]?.thumbnail?.source||'';if(src){photoCache[norm(title)]=src;try{localStorage.setItem('genius-photo-cache-v4',JSON.stringify(photoCache))}catch{}return src}}
  }catch(e){}
  return '';
@@ -511,7 +517,7 @@ async function loadOnline(){
    OPTIONAL { ?person wdt:P21 ?gender. } OPTIONAL { ?person wdt:P27 ?country. }
    OPTIONAL { ?person wdt:P569 ?birth. } OPTIONAL { ?person wdt:P570 ?death. }
    OPTIONAL { ?person wdt:P18 ?image. }
- } ORDER BY DESC(?links) LIMIT 320`;
+ } ORDER BY DESC(?links) LIMIT 700`;
  const fictionQuery=`SELECT DISTINCT ?person ?label ?arLabel ?description ?arDescription ?gender ?image ?links WHERE {
    ?person wdt:P31/wdt:P279* wd:Q95074; wikibase:sitelinks ?links; rdfs:label ?label.
    FILTER(LANG(?label)="en"). FILTER(?links > 8).
@@ -519,7 +525,7 @@ async function loadOnline(){
    OPTIONAL { ?person schema:description ?description. FILTER(LANG(?description)="en") }
    OPTIONAL { ?person schema:description ?arDescription. FILTER(LANG(?arDescription)="ar") }
    OPTIONAL { ?person wdt:P21 ?gender. } OPTIONAL { ?person wdt:P18 ?image. }
- } ORDER BY DESC(?links) LIMIT 220`;
+ } ORDER BY DESC(?links) LIMIT 450`;
  const fetchQuery=async query=>{
    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000);
    try{
@@ -565,7 +571,9 @@ async function loadOnline(){
      combined.set(id,{id,a:val('arLabel')||en,e:en,d:description,t:tags,known,negative:['real'],complete:false,kind:'fiction',pop:Number(val('links'))||15,img:val('image').replace(/^http:/,'https:')});
    });
  }
- remote=[...combined.values()].map(c=>({...c,t:[...new Set(c.t)],known:[...new Set(c.known)]}));
+ const fresh=[...combined.values()].map(c=>({...c,t:[...new Set(c.t)],known:[...new Set(c.known)]}));
+ const merged=new Map([...remote,...fresh].map(c=>[c.id||norm(c.e||c.a),c]));
+ remote=[...merged.values()];
  if(remote.length){
    onlineLoaded=true;
    try{localStorage.setItem('genius-online-v5',JSON.stringify(remote))}catch{}
